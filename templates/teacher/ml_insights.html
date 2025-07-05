@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Insights - Teacher Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .insights-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .performance-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .performance-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .performance-card.good::before {
+            background: var(--success-color);
+        }
+
+        .performance-card.medium::before {
+            background: var(--warning-color);
+        }
+
+        .performance-card.bad::before {
+            background: var(--danger-color);
+        }
+
+        .performance-card.unknown::before {
+            background: var(--secondary-color);
+        }
+
+        .performance-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .card-icon.good { background: linear-gradient(135deg, #10b981, #059669); }
+        .card-icon.medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .card-icon.bad { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .card-icon.unknown { background: linear-gradient(135deg, #6b7280, #4b5563); }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .card-count {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .count-good { color: var(--success-color); }
+        .count-medium { color: var(--warning-color); }
+        .count-bad { color: var(--danger-color); }
+        .count-unknown { color: var(--secondary-color); }
+
+        .card-description {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .children-list {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .children-list.show {
+            display: block;
+        }
+
+        .list-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .child-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: var(--transition);
+        }
+
+        .child-item:last-child {
+            border-bottom: none;
+        }
+
+        .child-item:hover {
+            background: #f3f4f6;
+        }
+
+        .child-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .child-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .child-info {
+            flex: 1;
+        }
+
+        .child-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .child-details {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .child-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-view:hover {
+            background: #3730a3;
+            color: white;
+        }
+
+        .btn-assess {
+            background: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-assess:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-run-classifier {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-run-classifier:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f4f6;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .insights-section {
+                padding: 1.5rem;
+            }
+            
+            .performance-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-brain me-3"></i>
+                        ML Insights Dashboard
+                    </h1>
+                    <p class="page-subtitle">AI-powered insights to help you understand student performance patterns</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button id="runClassifierBtn" class="btn-run-classifier">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Run Classification
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Student Performance Section -->
+        <section class="insights-section">
+            <h3 class="section-title">
+                <i class="fas fa-chart-line"></i>
+                Student Performance Classification
+            </h3>
+            
+            <div class="performance-cards">
+                <!-- Good Performance Card -->
+                <div class="performance-card good" onclick="toggleChildrenList('good')">
+                    <div class="card-icon good">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h4 class="card-title">Good Performance</h4>
+                    <div class="card-count count-good">{{ category_counts.good }}</div>
+                    <p class="card-description">
+                        Students performing above expectations across most skill domains. These students show strong progress and development.
+                    </p>
+                </div>
+                
+                <!-- Medium Performance Card -->
+                <div class="performance-card medium" onclick="toggleChildrenList('medium')">
+                    <div class="card-icon medium">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h4 class="card-title">Average Performance</h4>
+                    <div class="card-count count-medium">{{ category_counts.medium }}</div>
+                    <p class="card-description">
+                        Students performing at expected levels with some areas for improvement. These students are developing normally.
+                    </p>
+    
+                </div>
+                
+                <!-- Bad Performance Card -->
+                <div class="performance-card bad" onclick="toggleChildrenList('bad')">
+                    <div class="card-icon bad">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h4 class="card-title">Needs Improvement</h4>
+                    <div class="card-count count-bad">{{ category_counts.bad }}</div>
+                    <p class="card-description">
+                        Students performing below expectations and needing additional support. These students require focused attention.
+                    </p>
+                </div>
+                <!-- Flagged (Anomaly) Performance Card -->
+                    <div class="performance-card unknown" onclick="toggleChildrenList('flagged')">
+                        <div class="card-icon unknown">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h4 class="card-title">Flagged for Early Attention</h4>
+                        <div class="card-count count-unknown">{{ category_counts.flagged }}</div>
+                        <p class="card-description">
+                            Students identified as potential anomalies based on their assessment and participation patterns. May need special review.
+                        </p>
+                    </div>
+
+            </div>
+            
+            <!-- Good Performance Children List -->
+            <div class="children-list" id="goodChildrenList">
+                <div class="list-title">
+                    <span>Students with Good Performance</span>
+                    <button class="btn btn-sm btn-secondary" onclick="hideChildrenList('good')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                {% if categorized_children.good %}
+                    {% for child in categorized_children.good %}
+                        <div class="child-item">
+                            <div class="child-avatar">
+                                {% if child.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + child.image) }}" alt="{{ child.get_full_name() }}">
+                                {% else %}
+                                    {{ child.first_name[0] }}{{ child.last_name[0] }}
+                                {% endif %}
+                            </div>
+                            <div class="child-info">
+                                <div class="child-name">{{ child.get_full_name() }}</div>
+                                <div class="child-details">
+                                    {{ child.get_age_in_years() }} years old • 
+                                    {{ child.gender.title() }}
+                                </div>
+                            </div>
+                            <div class="child-actions">
+                                <a href="{{ url_for('teacher.view_child', child_id=child.id) }}" class="btn btn-view btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn btn-assess btn-sm">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>No students in this category</h5>
+                        <p>Students will appear here when they are classified as having good performance.</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Medium Performance Children List -->
+            <div class="children-list" id="mediumChildrenList">
+                <div class="list-title">
+                    <span>Students with Average Performance</span>
+                    <button class="btn btn-sm btn-secondary" onclick="hideChildrenList('medium')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                {% if categorized_children.medium %}
+                    {% for child in categorized_children.medium %}
+                        <div class="child-item">
+                            <div class="child-avatar">
+                                {% if child.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + child.image) }}" alt="{{ child.get_full_name() }}">
+                                {% else %}
+                                    {{ child.first_name[0] }}{{ child.last_name[0] }}
+                                {% endif %}
+                            </div>
+                            <div class="child-info">
+                                <div class="child-name">{{ child.get_full_name() }}</div>
+                                <div class="child-details">
+                                    {{ child.get_age_in_years() }} years old • 
+                                    {{ child.gender.title() }}
+                                </div>
+                            </div>
+                            <div class="child-actions">
+                                <a href="{{ url_for('teacher.view_child', child_id=child.id) }}" class="btn btn-view btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn btn-assess btn-sm">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>No students in this category</h5>
+                        <p>Students will appear here when they are classified as having average performance.</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Bad Performance Children List -->
+            <div class="children-list" id="badChildrenList">
+                <div class="list-title">
+                    <span>Students Needing Improvement</span>
+                    <button class="btn btn-sm btn-secondary" onclick="hideChildrenList('bad')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                {% if categorized_children.bad %}
+                    {% for child in categorized_children.bad %}
+                        <div class="child-item">
+                            <div class="child-avatar">
+                                {% if child.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + child.image) }}" alt="{{ child.get_full_name() }}">
+                                {% else %}
+                                    {{ child.first_name[0] }}{{ child.last_name[0] }}
+                                {% endif %}
+                            </div>
+                            <div class="child-info">
+                                <div class="child-name">{{ child.get_full_name() }}</div>
+                                <div class="child-details">
+                                    {{ child.get_age_in_years() }} years old • 
+                                    {{ child.gender.title() }}
+                                </div>
+                            </div>
+                            <div class="child-actions">
+                                <a href="{{ url_for('teacher.view_child', child_id=child.id) }}" class="btn btn-view btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn btn-assess btn-sm">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>No students in this category</h5>
+                        <p>Students will appear here when they are classified as needing improvement.</p>
+                    </div>
+                {% endif %}
+            </div>
+            <!-- Flagged Children List -->
+                <div class="children-list" id="flaggedChildrenList">
+                    <div class="list-title">
+                        <span>Students Flagged by ML Model</span>
+                        <button class="btn btn-sm btn-secondary" onclick="hideChildrenList('flagged')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    {% if categorized_children.flagged %}
+                        {% for child in categorized_children.flagged %}
+                            <div class="child-item">
+                                <div class="child-avatar">
+                                    {% if child.image %}
+                                        <img src="{{ url_for('static', filename='uploads/' + child.image) }}" alt="{{ child.get_full_name() }}">
+                                    {% else %}
+                                        {{ child.first_name[0] }}{{ child.last_name[0] }}
+                                    {% endif %}
+                                </div>
+                                <div class="child-info">
+                                    <div class="child-name">{{ child.get_full_name() }}</div>
+                                    <div class="child-details">
+                                        {{ child.get_age_in_years() }} years old • 
+                                        {{ child.gender.title() }}
+                                    </div>
+                                </div>
+                                <div class="child-actions">
+                                    <a href="{{ url_for('teacher.view_child', child_id=child.id) }}" class="btn btn-view btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn btn-assess btn-sm">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle fa-2x mb-3"></i>
+                            <h5>No flagged students</h5>
+                            <p>When anomalies are detected, students will be listed here for early intervention.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            
+            <!-- Unknown Performance Children List -->
+            
+        </section>
+        
+        <!-- Explanation Section -->
+        <section class="insights-section">
+            <h3 class="section-title">
+                <i class="fas fa-info-circle"></i>
+                About ML Classification
+            </h3>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <p>
+                        Our machine learning system analyzes student assessment data to classify students into performance categories:
+                    </p>
+                    <ul>
+                        <li><strong>Good Performance:</strong> Students performing above expectations across most skill domains.</li>
+                        <li><strong>Average Performance:</strong> Students performing at expected levels with some areas for improvement.</li>
+                        <li><strong>Needs Improvement:</strong> Students performing below expectations and needing additional support.</li>
+                    </ul>
+                    <p>
+                        The classification is based on multiple factors including assessment scores across different domains, 
+                        participation levels, and qualitative observations. This helps identify students who may need additional 
+                        support or different teaching approaches.
+                    </p>
+                    <p>
+                        <strong>Note:</strong> The classification is meant to be a helpful tool, not a definitive judgment. 
+                        Always use your professional judgment alongside these insights.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Classification Process</h5>
+                            <p class="card-text">The ML model considers:</p>
+                            <ul>
+                                <li>Cognitive scores</li>
+                                <li>Language scores</li>
+                                <li>Motor skills scores</li>
+                                <li>Social-emotional scores</li>
+                            </ul>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Click the "Run Classification" button to update classifications based on the latest assessment data.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Running classification model...</p>
+        <p class="text-muted">This may take a moment</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle children list visibility
+        function toggleChildrenList(category) {
+            const listId = `${category}ChildrenList`;
+            const list = document.getElementById(listId);
+            
+            // Hide all lists first
+            document.querySelectorAll('.children-list').forEach(el => {
+                el.classList.remove('show');
+            });
+            
+            // Show the selected list
+            list.classList.add('show');
+            
+            // Scroll to the list
+            list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // Hide children list
+        function hideChildrenList(category) {
+            const listId = `${category}ChildrenList`;
+            const list = document.getElementById(listId);
+            list.classList.remove('show');
+        }
+        
+        // Run classifier
+        document.getElementById('runClassifierBtn').addEventListener('click', function() {
+            // Show loading overlay
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            // Disable button
+            this.disabled = true;
+            
+            // Make API request
+            fetch('/teacher/run-ml-classifier', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to run classifier');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    alert(data.message);
+                    // Reload page to show updated classifications
+                    window.location.reload();
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+                
+                // Hide loading overlay
+                document.getElementById('loadingOverlay').style.display = 'none';
+                
+                // Re-enable button
+                this.disabled = false;
+            });
+        });
+        
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

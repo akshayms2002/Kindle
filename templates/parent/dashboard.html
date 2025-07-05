@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(99, 102, 241, 0.8)), 
+                        url('https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(79, 70, 229, 0.1);
+            backdrop-filter: blur(1px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+            color: white;
+        }
+
+        .notification-badge {
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+
+        /* Selection Cards */
+        .selection-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .selection-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .selection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .selection-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .card-icon.child { background: linear-gradient(135deg, #10b981, #059669); }
+        .card-icon.teacher { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .card-icon.announcement { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .card-icon.complaint { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .card-description {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .card-action {
+            background: var(--light-color);
+            border: 1px solid #e5e7eb;
+            color: var(--dark-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-action:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Enquiry Section */
+        .enquiry-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .enquiry-tabs {
+            border-bottom: 2px solid #f3f4f6;
+            margin-bottom: 2rem;
+        }
+
+        .enquiry-tab {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+        }
+
+        .enquiry-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .enquiry-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-submit {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+        }
+
+        /* FAQ Accordion */
+        .faq-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            background: #f9fafb;
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .faq-question:hover {
+            background: #f3f4f6;
+        }
+
+        .faq-answer {
+            padding: 1rem;
+            background: white;
+            display: none;
+            line-height: 1.6;
+            color: #6b7280;
+        }
+
+        .faq-answer.show {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-section {
+            margin-bottom: 2rem;
+        }
+
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-link {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            padding: 0.25rem 0;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .selection-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .selection-card {
+                padding: 1.5rem;
+            }
+            
+            .enquiry-section {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification Styles */
+        .notification-item {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .notification-item.urgent {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            background: #f59e0b;
+            color: white;
+        }
+
+        .notification-item.urgent .notification-icon {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'parent/navbar.html' %}
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="hero-title">Welcome to Your Parent Dashboard</h1>
+                    <p class="hero-subtitle">Hello {{ current_user.get_full_name() }}! Stay connected with your child's educational journey and school community.</p>
+                    
+                    <!-- Quick Stats -->
+                    <div class="row mt-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">{{ children|length }}</span>
+                                <div class="stats-label">Children Enrolled</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">{{ announcements|length }}</span>
+                                <div class="stats-label">New Announcements</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">95%</span>
+                                <div class="stats-label">Attendance Rate</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">A-</span>
+                                <div class="stats-label">Average Grade</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img src="https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=400" 
+                         alt="Education" class="img-fluid rounded-circle" style="max-width: 250px; border: 4px solid rgba(255,255,255,0.3);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h3 class="mb-2">Track Your Child's Progress</h3>
+                    <p class="mb-3 text-muted">View detailed assessments, attendance records, and academic performance reports.</p>
+                    
+                    <!-- Notifications -->
+                    <div class="notifications mb-3">
+                        <div class="notification-item urgent">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation"></i>
+                            </div>
+                            <div>
+                                <strong>Parent-Teacher Meeting</strong> scheduled for tomorrow at 3:00 PM
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info"></i>
+                            </div>
+                            <div>
+                                New assessment results available for Mathematics
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <a href="{{ url_for('parent.children') }}" class="cta-btn">
+                        <i class="fas fa-chart-line"></i>
+                        View Child's Progress
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Selection Cards -->
+        <section class="selection-cards">
+            <!-- Child Profile Card -->
+            <div class="selection-card">
+                <div class="card-icon child">
+                    <i class="fas fa-child"></i>
+                </div>
+                <h4 class="card-title">Child Profile</h4>
+                <p class="card-description">
+                    View your child's profile, academic performance, attendance records, and upcoming assignments.
+                </p>
+                <div class="mb-3">
+                    {% if children %}
+                        {% for child in children %}
+                            <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
+                                <div class="me-3">
+                                    <div class="avatar-circle bg-success text-white">
+                                        {{ child.first_name[0] }}{{ child.last_name[0] }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong>{{ child.get_full_name() }}</strong>
+                                    <small class="d-block text-muted">Age: {{ child.get_age_in_years() }} years</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No children registered yet.</p>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('parent.children') }}" class="card-action">
+                    <i class="fas fa-user"></i>
+                    View Profiles
+                </a>
+            </div>
+
+            <!-- Teacher Chat Card -->
+            <div class="selection-card">
+                <div class="card-icon teacher">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h4 class="card-title">Teacher Communication</h4>
+                <p class="card-description">
+                    Connect with teachers, schedule meetings, view chat history, and stay updated on your child's progress.
+                </p>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="me-2">
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                        <span>Ms. Sarah Johnson - Math Teacher</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="me-2">
+                            <span class="badge bg-secondary">Offline</span>
+                        </div>
+                        <span>Mr. David Wilson - Science Teacher</span>
+                    </div>
+                </div>
+                <a href="#" class="card-action">
+                    <i class="fas fa-comments"></i>
+                    Start Chat
+                </a>
+            </div>
+
+            <!-- Announcements Card -->
+            <div class="selection-card">
+                <div class="card-icon announcement">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h4 class="card-title">School Announcements</h4>
+                <p class="card-description">
+                    Stay informed with school-wide notifications, class updates, important dates, and newsletter access.
+                </p>
+                <div class="mb-3">
+                    {% if announcements %}
+                        {% for announcement in announcements[:2] %}
+                            <div class="mb-2 p-2 bg-light rounded">
+                                <strong class="d-block">{{ announcement.title }}</strong>
+                                <small class="text-muted">{{ announcement.publish_date.strftime('%B %d, %Y') }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No recent announcements.</p>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('parent.announcements') }}" class="card-action">
+                    <i class="fas fa-newspaper"></i>
+                    View All
+                    {% if announcements|length > 0 %}
+                        <span class="notification-badge">{{ announcements|length }}</span>
+                    {% endif %}
+                </a>
+            </div>
+
+            <!-- Complaints/Feedback Card -->
+            <div class="selection-card">
+                <div class="card-icon complaint">
+                    <i class="fas fa-comment-alt"></i>
+                </div>
+                <h4 class="card-title">Complaints & Feedback</h4>
+                <p class="card-description">
+                    Submit new complaints, track existing ones, provide feedback, and view resolution status.
+                </p>
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-warning">2</div>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">5</div>
+                            <small class="text-muted">Resolved</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">7</div>
+                            <small class="text-muted">Total</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('parent.complaints') }}" class="card-action">
+                    <i class="fas fa-plus"></i>
+                    Manage Complaints
+                </a>
+            </div>
+        </section>
+
+        <!-- Enquiry Section -->
+        <section class="enquiry-section">
+            <h3 class="mb-4">Need Help? Contact Us</h3>
+            
+            <div class="enquiry-tabs">
+                <button class="enquiry-tab active" onclick="showTab('contact')">Contact Form</button>
+                <button class="enquiry-tab" onclick="showTab('faq')">FAQ</button>
+                <button class="enquiry-tab" onclick="showTab('support')">Support Info</button>
+            </div>
+
+            <!-- Contact Form Tab -->
+            <div id="contact-tab" class="tab-content">
+                <form class="enquiry-form" method="POST" action="#">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Subject</label>
+                                <select class="form-control" name="subject" required>
+                                    <option value="">Select a subject</option>
+                                    <option value="academic">Academic Inquiry</option>
+                                    <option value="attendance">Attendance Issue</option>
+                                    <option value="behavior">Behavioral Concern</option>
+                                    <option value="facilities">Facilities</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Priority</label>
+                                <select class="form-control" name="priority" required>
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" name="message" rows="4" placeholder="Please describe your inquiry in detail..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane me-2"></i>
+                        Send Message
+                    </button>
+                </form>
+            </div>
+
+            <!-- FAQ Tab -->
+            <div id="faq-tab" class="tab-content" style="display: none;">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How can I view my child's assessment results?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        You can view your child's assessment results by clicking on the "Child Profile" card and then navigating to the "Assessments" section. All completed assessments will be displayed with detailed scores and teacher comments.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I schedule a meeting with my child's teacher?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        You can schedule meetings through the "Teacher Communication" section. Click on the teacher's name and select "Schedule Meeting" to view available time slots.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What should I do if I have a complaint about school services?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Please use the "Complaints & Feedback" section to submit your complaint. Provide detailed information about the issue, and our administration team will review and respond within 48 hours.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How often are announcements updated?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Announcements are updated regularly throughout the week. Important announcements are sent immediately, while general updates are typically posted on Mondays and Fridays.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Info Tab -->
+            <div id="support-tab" class="tab-content" style="display: none;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Contact Information</h5>
+                        <div class="mb-3">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <strong>Phone:</strong> (555) 123-4567
+                        </div>
+                        <div class="mb-3">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <strong>Email:</strong> support@school.edu
+                        </div>
+                        <div class="mb-3">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            <strong>Address:</strong> 123 Education St, Learning City, LC 12345
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Office Hours</h5>
+                        <div class="mb-2">
+                            <strong>Monday - Friday:</strong> 8:00 AM - 5:00 PM
+                        </div>
+                        <div class="mb-2">
+                            <strong>Saturday:</strong> 9:00 AM - 2:00 PM
+                        </div>
+                        <div class="mb-2">
+                            <strong>Sunday:</strong> Closed
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-comments me-2"></i>
+                                Start Live Chat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 footer-section">
+                    <h5 class="footer-title">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        School Management System
+                    </h5>
+                    <p class="text-muted">Connecting parents, teachers, and administrators for better education outcomes and stronger school communities.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Quick Links</h6>
+                    <a href="{{ url_for('parent.dashboard') }}" class="footer-link">Dashboard</a>
+                    <a href="{{ url_for('parent.children') }}" class="footer-link">My Children</a>
+                    <a href="{{ url_for('parent.announcements') }}" class="footer-link">Announcements</a>
+                    <a href="{{ url_for('parent.complaints') }}" class="footer-link">Complaints</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Support</h6>
+                    <a href="#" class="footer-link">Help Center</a>
+                    <a href="#" class="footer-link">Contact Us</a>
+                    <a href="#" class="footer-link">System Status</a>
+                    <a href="#" class="footer-link">Report Issue</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Legal</h6>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <a href="#" class="footer-link">Cookie Policy</a>
+                    <a href="#" class="footer-link">Data Protection</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Contact Info</h6>
+                    <div class="footer-link">
+                        <i class="fas fa-phone me-2"></i>
+                        (555) 123-4567
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-envelope me-2"></i>
+                        info@school.edu
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        123 Education Street
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 School Management System. All rights reserved. | Designed with ❤️ for education</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.enquiry-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab and mark as active
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        // FAQ functionality
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            
+            if (answer.classList.contains('show')) {
+                answer.classList.remove('show');
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            } else {
+                // Close all other FAQs
+                document.querySelectorAll('.faq-answer').forEach(ans => {
+                    ans.classList.remove('show');
+                });
+                document.querySelectorAll('.faq-question i').forEach(ic => {
+                    ic.classList.remove('fa-chevron-up');
+                    ic.classList.add('fa-chevron-down');
+                });
+                
+                // Open clicked FAQ
+                answer.classList.add('show');
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            }
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Add loading state to buttons
+        document.querySelectorAll('button[type="submit"]').forEach(button => {
+            button.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<span class="loading"></span> Sending...';
+                this.disabled = true;
+                
+                // Re-enable after 3 seconds (for demo purposes)
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 3000);
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

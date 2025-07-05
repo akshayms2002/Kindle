@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+        }
+        .feature-card {
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .btn-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        .user-type-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-graduation-cap me-2"></i>
+                School Management
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>
+                                {{ current_user.get_full_name() }}
+                                <span class="user-type-badge">{{ current_user.user_type.title() }}</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                {% if current_user.user_type == 'parent' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('parent.dashboard') }}">
+                                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                                    </a></li>
+                                {% elif current_user.user_type == 'teacher' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('teacher.dashboard') }}">
+                                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                                    </a></li>
+                                {% elif current_user.user_type == 'administrator' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                                        <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                                    </a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h1 class="display-4 fw-bold mb-4">Welcome to School Management System</h1>
+                    <p class="lead mb-5">Streamline communication between parents, teachers, and administrators. Manage assessments, track progress, and stay connected with your school community.</p>
+                    {% if not current_user.is_authenticated %}
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-custom btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Get Started
+                            </a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center">
+                            <h3>Welcome back, {{ current_user.get_full_name() }}!</h3>
+                            <p class="mb-4">You are logged in as a {{ current_user.user_type.title() }}</p>
+                            {% if current_user.user_type == 'parent' %}
+                                <a href="{{ url_for('parent.dashboard') }}" class="btn btn-custom btn-lg">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                                </a>
+                            {% elif current_user.user_type == 'teacher' %}
+                                <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-custom btn-lg">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                                </a>
+                            {% elif current_user.user_type == 'administrator' %}
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-custom btn-lg">
+                                    <i class="fas fa-shield-alt me-2"></i>Go to Admin Dashboard
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-5 fw-bold">Key Features</h2>
+                    <p class="lead text-muted">Everything you need to manage your school community effectively</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card h-100 text-center p-4">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <i class="fas fa-users fa-3x text-success"></i>
+                            </div>
+                            <h5 class="card-title">Parent Portal</h5>
+                            <p class="card-text">Parents can view their children's assessments, submit complaints, and stay updated with school announcements.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100 text-center p-4">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <i class="fas fa-chalkboard-teacher fa-3x text-primary"></i>
+                            </div>
+                            <h5 class="card-title">Teacher Dashboard</h5>
+                            <p class="card-text">Teachers can create assessments, track student progress, and communicate with parents effectively.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100 text-center p-4">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <i class="fas fa-shield-alt fa-3x text-danger"></i>
+                            </div>
+                            <h5 class="card-title">Admin Control</h5>
+                            <p class="card-text">Administrators can manage users, handle complaints, send announcements, and oversee the entire system.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration CTA Section -->
+    {% if not current_user.is_authenticated %}
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-lg-8 mx-auto">
+                    <h3 class="fw-bold mb-4">Ready to Join Our School Community?</h3>
+                    <p class="lead text-muted mb-4">Choose your role and start your journey with our comprehensive school management system</p>
+                    <div class="row g-3 justify-content-center">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('auth.register_parent') }}" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-users d-block mb-2" style="font-size: 2rem;"></i>
+                                Register as Parent
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('auth.register_teacher') }}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-chalkboard-teacher d-block mb-2" style="font-size: 2rem;"></i>
+                                Register as Teacher
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('auth.register_administrator') }}" class="btn btn-outline-danger btn-lg w-100">
+                                <i class="fas fa-shield-alt d-block mb-2" style="font-size: 2rem;"></i>
+                                Register as Admin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Statistics Section -->
+    <section class="py-5 {{ 'bg-light' if current_user.is_authenticated else '' }}">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <i class="fas fa-child fa-2x text-primary"></i>
+                    </div>
+                    <h3 class="fw-bold">Child Assessment</h3>
+                    <p class="text-muted">Comprehensive tracking of child development and progress</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <i class="fas fa-bullhorn fa-2x text-success"></i>
+                    </div>
+                    <h3 class="fw-bold">Announcements</h3>
+                    <p class="text-muted">Stay informed with real-time school updates and news</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <i class="fas fa-comments fa-2x text-warning"></i>
+                    </div>
+                    <h3 class="fw-bold">Communication</h3>
+                    <p class="text-muted">Seamless communication between all stakeholders</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <i class="fas fa-shield-alt fa-2x text-danger"></i>
+                    </div>
+                    <h3 class="fw-bold">Secure</h3>
+                    <p class="text-muted">Your data is protected with enterprise-level security</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-graduation-cap me-2"></i>School Management System</h5>
+                    <p class="text-muted">Connecting parents, teachers, and administrators for better education outcomes.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">&copy; 2024 School Management System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

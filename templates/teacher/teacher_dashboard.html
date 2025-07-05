@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(99, 102, 241, 0.8)), 
+                        url('https://images.pexels.com/photos/5212345/pexels-photo-5212345.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(79, 70, 229, 0.1);
+            backdrop-filter: blur(1px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* Quick Actions Section */
+        .quick-actions {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+            color: white;
+        }
+
+        /* Feature Cards */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .card-icon.assessment { background: linear-gradient(135deg, #10b981, #059669); }
+        .card-icon.complaint { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .card-icon.announcement { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .card-icon.chat { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .card-icon.children { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .card-description {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .card-action {
+            background: var(--light-color);
+            border: 1px solid #e5e7eb;
+            color: var(--dark-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-action:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Recent Activity Section */
+        .recent-activity {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .activity-tabs {
+            border-bottom: 2px solid #f3f4f6;
+            margin-bottom: 2rem;
+        }
+
+        .activity-tab {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+        }
+
+        .activity-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .activity-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .activity-time {
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .notification-item {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .notification-item.urgent {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+
+        .notification-item.success {
+            background: #dcfce7;
+            border-color: #4ade80;
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            background: #f59e0b;
+            color: white;
+        }
+
+        .notification-item.urgent .notification-icon {
+            background: #ef4444;
+        }
+
+        .notification-item.success .notification-icon {
+            background: #10b981;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-section {
+            margin-bottom: 2rem;
+        }
+
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-link {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            padding: 0.25rem 0;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .feature-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .feature-card {
+                padding: 1.5rem;
+            }
+            
+            .recent-activity {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Teacher Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="hero-title">Welcome to Your Teacher Dashboard</h1>
+                    <p class="hero-subtitle">Hello {{ current_user.get_full_name() }}! Manage assessments, handle complaints, and track student progress all in one place.</p>
+                    
+                    <!-- Quick Stats -->
+                    <div class="row mt-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">{{ assessments|length if assessments else 0 }}</span>
+                                <div class="stats-label">Recent Assessments</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">{{ pending_complaints if pending_complaints else 0 }}</span>
+                                <div class="stats-label">Pending Complaints</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">24</span>
+                                <div class="stats-label">Active Students</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stats-card">
+                                <span class="stats-number">98%</span>
+                                <div class="stats-label">Completion Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img src="https://images.pexels.com/photos/5212345/pexels-photo-5212345.jpeg?auto=compress&cs=tinysrgb&w=400" 
+                         alt="Teaching" class="img-fluid rounded-circle" style="max-width: 250px; border: 4px solid rgba(255,255,255,0.3);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Quick Actions Section -->
+        <section class="quick-actions">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h3 class="mb-2">Quick Actions</h3>
+                    <p class="mb-3 text-muted">Streamline your daily tasks with these quick access tools.</p>
+                    
+                    <!-- Notifications -->
+                    <div class="notifications mb-3">
+                        <div class="notification-item urgent">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation"></i>
+                            </div>
+                            <div>
+                                <strong>Assessment Due:</strong> Mathematics assessment for Grade 3 due tomorrow
+                            </div>
+                        </div>
+                        <div class="notification-item success">
+                            <div class="notification-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                New parent complaint responded to successfully
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <a href="{{ url_for('teacher.new_assessment') }}" class="action-btn">
+                        <i class="fas fa-plus"></i>
+                        Create New Assessment
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature Cards -->
+        <section class="feature-cards">
+            <!-- Assessments Card -->
+            <div class="feature-card">
+                <div class="card-icon assessment">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <h4 class="card-title">Student Assessments</h4>
+                <p class="card-description">
+                    Create, manage, and track student assessments. Monitor progress across different subjects and provide detailed feedback.
+                </p>
+                <div class="mb-3">
+                    {% if assessments %}
+                        {% for assessment in assessments[:2] %}
+                            <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
+                                <div class="me-3">
+                                    <div class="avatar-circle bg-success text-white">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong>{{ assessment.title }}</strong>
+                                    <small class="d-block text-muted">{{ assessment.child.get_full_name() if assessment.child else 'Unknown Student' }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No recent assessments.</p>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('teacher.assessments') }}" class="card-action">
+                    <i class="fas fa-chart-line"></i>
+                    Manage Assessments
+                </a>
+            </div>
+
+            <!-- Manage Complaints Card -->
+            <div class="feature-card">
+                <div class="card-icon complaint">
+                    <i class="fas fa-comment-alt"></i>
+                </div>
+                <h4 class="card-title">Manage Complaints</h4>
+                <p class="card-description">
+                    View and respond to parent complaints and concerns. Track complaint status and provide timely resolutions to maintain satisfaction.
+                </p>
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-warning">{{ pending_complaints if pending_complaints else 0 }}</div>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">8</div>
+                            <small class="text-muted">Resolved</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">{{ (pending_complaints + 8) if pending_complaints else 8 }}</div>
+                            <small class="text-muted">Total</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('teacher.complaints') }}" class="card-action">
+                    <i class="fas fa-tasks"></i>
+                    View Complaints
+                </a>
+            </div>
+
+            <!-- Announcements Card -->
+            <div class="feature-card">
+                <div class="card-icon announcement">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h4 class="card-title">Class Announcements</h4>
+                <p class="card-description">
+                    Share important updates with parents and students. Keep everyone informed about class activities and events.
+                </p>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="me-2">
+                            <span class="badge bg-primary">5</span>
+                        </div>
+                        <span>Active Announcements</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="me-2">
+                            <span class="badge bg-success">15</span>
+                        </div>
+                        <span>Total This Month</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('teacher.announcements') }}" class="card-action">
+                    <i class="fas fa-plus"></i>
+                    Create Announcement
+                </a>
+            </div>
+
+            <!-- Messages Card -->
+            <div class="feature-card">
+                <div class="card-icon chat">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h4 class="card-title">Direct Messages</h4>
+                <p class="card-description">
+                    Communicate directly with parents and administrators. Share updates, discuss concerns, and collaborate effectively.
+                </p>
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-info">3</div>
+                            <small class="text-muted">Unread</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">8</div>
+                            <small class="text-muted">Active Chats</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">24</div>
+                            <small class="text-muted">Total Messages</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('chat.conversations') }}" class="card-action">
+                    <i class="fas fa-envelope"></i>
+                    Open Messages
+                </a>
+            </div>
+
+            <!-- Children Management Card -->
+            <div class="feature-card">
+                <div class="card-icon children">
+                    <i class="fas fa-child"></i>
+                </div>
+                <h4 class="card-title">Student Management</h4>
+                <p class="card-description">
+                    Register new students, view student profiles, and manage student information. Keep track of all students in your class.
+                </p>
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">24</div>
+                            <small class="text-muted">Total Students</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">22</div>
+                            <small class="text-muted">Active</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-info">2</div>
+                            <small class="text-muted">New This Month</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('teacher.children') }}" class="card-action">
+                    <i class="fas fa-users"></i>
+                    Manage Students
+                </a>
+            </div>
+        </section>
+
+        <!-- Recent Activity Section -->
+        <section class="recent-activity">
+            <h3 class="mb-4">Recent Activity</h3>
+            
+            <div class="activity-tabs">
+                <button class="activity-tab active" onclick="showActivityTab('assessments')">Recent Assessments</button>
+                <button class="activity-tab" onclick="showActivityTab('complaints')">Recent Complaints</button>
+                <button class="activity-tab" onclick="showActivityTab('messages')">Recent Messages</button>
+            </div>
+
+            <!-- Assessments Tab -->
+            <div id="assessments-tab" class="tab-content">
+                {% if assessments %}
+                    {% for assessment in assessments %}
+                        <div class="activity-item">
+                            <div class="activity-icon" style="background: #10b981;">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">{{ assessment.title }}</div>
+                                <div class="activity-description">
+                                    Assessment for {{ assessment.child.get_full_name() if assessment.child else 'Unknown Student' }} - Status: {{ assessment.status.title() }}
+                                </div>
+                            </div>
+                            <div class="activity-time">{{ assessment.created_at.strftime('%b %d, %Y') }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                        <h5>No Recent Assessments</h5>
+                        <p>Start creating assessments to track student progress.</p>
+                        <a href="{{ url_for('teacher.new_assessment') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create First Assessment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Complaints Tab -->
+            <div id="complaints-tab" class="tab-content" style="display: none;">
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">New Complaint - Homework Policy</div>
+                        <div class="activity-description">Sarah Johnson raised concerns about homework load</div>
+                    </div>
+                    <div class="activity-time">2 hours ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #10b981;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Complaint Resolved - Classroom Environment</div>
+                        <div class="activity-description">Responded to Michael Brown's classroom temperature concern</div>
+                    </div>
+                    <div class="activity-time">1 day ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #f59e0b;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Complaint Under Review - Communication</div>
+                        <div class="activity-description">Emma Wilson's feedback about parent-teacher communication</div>
+                    </div>
+                    <div class="activity-time">2 days ago</div>
+                </div>
+            </div>
+
+            <!-- Messages Tab -->
+            <div id="messages-tab" class="tab-content" style="display: none;">
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #8b5cf6;">
+                        <i class="fas fa-message"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">New Message from Emma Wilson</div>
+                        <div class="activity-description">Regarding upcoming parent-teacher conference</div>
+                    </div>
+                    <div class="activity-time">30 minutes ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: #f59e0b;">
+                        <i class="fas fa-reply"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Replied to David Chen</div>
+                        <div class="activity-description">Discussed student's reading improvement plan</div>
+                    </div>
+                    <div class="activity-time">2 hours ago</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 footer-section">
+                    <h5 class="footer-title">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>
+                        Teacher Portal
+                    </h5>
+                    <p class="text-muted">Empowering educators with tools to track student progress, manage complaints, and handle classroom activities effectively.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Quick Links</h6>
+                    <a href="{{ url_for('teacher.dashboard') }}" class="footer-link">Dashboard</a>
+                    <a href="{{ url_for('teacher.assessments') }}" class="footer-link">Assessments</a>
+                    <a href="{{ url_for('teacher.complaints') }}" class="footer-link">Complaints</a>
+                    <a href="{{ url_for('teacher.announcements') }}" class="footer-link">Announcements</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Resources</h6>
+                    <a href="#" class="footer-link">Teaching Guide</a>
+                    <a href="#" class="footer-link">Assessment Tools</a>
+                    <a href="#" class="footer-link">Parent Communication</a>
+                    <a href="#" class="footer-link">Student Progress</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Support</h6>
+                    <a href="#" class="footer-link">Help Center</a>
+                    <a href="#" class="footer-link">Contact Support</a>
+                    <a href="#" class="footer-link">Training Videos</a>
+                    <a href="#" class="footer-link">Best Practices</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Contact</h6>
+                    <div class="footer-link">
+                        <i class="fas fa-phone me-2"></i>
+                        (555) 123-4567
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-envelope me-2"></i>
+                        teachers@school.edu
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        123 Education Street
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 School Management System. All rights reserved. | Designed for educators</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tab functionality
+        function showActivityTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.activity-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab and mark as active
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Add loading state to buttons
+        document.querySelectorAll('button[type="submit"], .action-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                if (this.type === 'submit' || this.classList.contains('action-btn')) {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
+                    this.disabled = true;
+                    
+                    // Re-enable after 3 seconds (for demo purposes)
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                    }, 3000);
+                }
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Update stats periodically (demo)
+        function updateStats() {
+            // This would typically fetch real data from the server
+            console.log('Updating dashboard stats...');
+        }
+
+        // Update stats every 5 minutes
+        setInterval(updateStats, 300000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Student - Teacher Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .btn-submit {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+            color: white;
+        }
+
+        .guidelines {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .guidelines h5 {
+            color: #0369a1;
+            margin-bottom: 1rem;
+        }
+
+        .guidelines ul {
+            margin-bottom: 0;
+            color: #0c4a6e;
+        }
+
+        .guidelines li {
+            margin-bottom: 0.5rem;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .birth-order-section {
+            display: none;
+        }
+
+        .birth-order-section.show {
+            display: block;
+        }
+
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            border: 2px dashed #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .image-preview-placeholder {
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .image-preview-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-child me-3"></i>
+                        Register New Student
+                    </h1>
+                    <p class="page-subtitle">Add a new student to the system and connect them with their parent</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('teacher.children') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Students
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Guidelines Section -->
+        <div class="guidelines">
+            <h5><i class="fas fa-info-circle me-2"></i>Student Registration Guidelines</h5>
+            <ul>
+                <li>Ensure all required information is accurate and complete</li>
+                <li>The parent must already be registered in the system with their email address</li>
+                <li>For multiple births (twins, triplets), please check the appropriate box and specify birth order</li>
+                <li>Upload a clear photo of the child if available (optional)</li>
+                <li>Include any special notes or considerations in the notes section</li>
+                <li>Date of birth should be accurate as it will be used to calculate age automatically</li>
+            </ul>
+        </div>
+
+        <!-- Form Section -->
+        <section class="form-section">
+            <h3 class="form-title">
+                <i class="fas fa-user-plus"></i>
+                Student Information
+            </h3>
+            
+            <form method="POST" enctype="multipart/form-data" id="childForm">
+                {{ form.hidden_tag() }}
+                
+                <div class="row">
+                    <!-- First Name -->
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.first_name.id }}" class="form-label">
+                            First Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.first_name(class="form-control", placeholder="Enter first name") }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.first_name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.last_name.id }}" class="form-label">
+                            Last Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.last_name(class="form-control", placeholder="Enter last name") }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.last_name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Date of Birth -->
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.date_of_birth.id }}" class="form-label">
+                            Date of Birth <span class="text-danger">*</span>
+                        </label>
+                        {{ form.date_of_birth(class="form-control", type="date") }}
+                        {% if form.date_of_birth.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.date_of_birth.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Age will be calculated automatically
+                        </div>
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.gender.id }}" class="form-label">
+                            Gender <span class="text-danger">*</span>
+                        </label>
+                        {{ form.gender(class="form-select") }}
+                        {% if form.gender.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.gender.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Guardian Email -->
+                <div class="mb-3">
+                    <label for="{{ form.guardian_email.id }}" class="form-label">
+                        Parent/Guardian Email <span class="text-danger">*</span>
+                    </label>
+                    {{ form.guardian_email(class="form-control", placeholder="Enter parent's registered email address") }}
+                    {% if form.guardian_email.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.guardian_email.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="form-text">
+                        <i class="fas fa-exclamation-circle me-1"></i>
+                        The parent must already be registered in the system with this email
+                    </div>
+                </div>
+
+                <!-- Multiple Birth Information -->
+                <div class="mb-3">
+                    <div class="form-check">
+                        {{ form.is_multiple_birth(class="form-check-input", id="isMultipleBirth") }}
+                        <label class="form-check-label" for="isMultipleBirth">
+                            Multiple Birth (Twin/Triplet/etc.)
+                        </label>
+                    </div>
+                    
+                    <div class="birth-order-section mt-2" id="birthOrderSection">
+                        <label for="{{ form.birth_order.id }}" class="form-label">
+                            Birth Order
+                        </label>
+                        {{ form.birth_order(class="form-control", placeholder="Enter birth order (e.g., 1 for first twin)") }}
+                        {% if form.birth_order.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.birth_order.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Enter 1 for first twin, 2 for second twin, etc.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Image -->
+                <div class="mb-3">
+                    <label for="{{ form.image.id }}" class="form-label">
+                        Profile Image (Optional)
+                    </label>
+                    {{ form.image(class="form-control", accept="image/*", id="imageInput") }}
+                    {% if form.image.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.image.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="image-preview" id="imagePreview">
+                        <img id="previewImg" src="#" alt="Preview">
+                        <div class="image-preview-placeholder" id="previewPlaceholder">
+                            <i class="fas fa-camera"></i>
+                            <div>Image preview</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Notes -->
+                <div class="mb-4">
+                    <label for="{{ form.notes.id }}" class="form-label">
+                        Additional Notes (Optional)
+                    </label>
+                    {{ form.notes(class="form-control", rows="4", placeholder="Enter any additional information, special needs, or considerations") }}
+                    {% if form.notes.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.notes.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-3 justify-content-end">
+                    <a href="{{ url_for('teacher.children') }}" class="btn btn-cancel">
+                        <i class="fas fa-times me-2"></i>
+                        Cancel
+                    </a>
+                    {{ form.submit(class="btn btn-submit") }}
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const isMultipleBirth = document.getElementById('isMultipleBirth');
+            const birthOrderSection = document.getElementById('birthOrderSection');
+            const imageInput = document.getElementById('imageInput');
+            const previewImg = document.getElementById('previewImg');
+            const previewPlaceholder = document.getElementById('previewPlaceholder');
+            
+            // Toggle birth order section based on multiple birth checkbox
+            isMultipleBirth.addEventListener('change', function() {
+                if (this.checked) {
+                    birthOrderSection.classList.add('show');
+                } else {
+                    birthOrderSection.classList.remove('show');
+                }
+            });
+            
+            // Initialize birth order section visibility
+            if (isMultipleBirth.checked) {
+                birthOrderSection.classList.add('show');
+            }
+            
+            // Image preview functionality
+            imageInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        previewPlaceholder.style.display = 'none';
+                    }
+                    
+                    reader.readAsDataURL(this.files[0]);
+                } else {
+                    previewImg.style.display = 'none';
+                    previewPlaceholder.style.display = 'flex';
+                }
+            });
+            
+            // Form submission
+            const form = document.getElementById('childForm');
+            const submitBtn = document.querySelector('.btn-submit');
+            
+            form.addEventListener('submit', function() {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registering...';
+                submitBtn.disabled = true;
+            });
+            
+            // Auto-dismiss alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

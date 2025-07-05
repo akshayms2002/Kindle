@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with {{ other_user.get_full_name() }} - School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+
+        .chat-user-details h5 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .chat-user-role {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8fafc;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent .message-bubble {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: white;
+            color: var(--dark-color);
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 4px;
+        }
+
+        .reply-to {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .message.received .reply-to {
+            background: #f3f4f6;
+            border-left-color: var(--primary-color);
+        }
+
+        .reply-to-header {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            opacity: 0.8;
+        }
+
+        .reply-to-text {
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .message-text {
+            margin: 0;
+        }
+
+        .message-attachment {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message.received .message-attachment {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+
+        .attachment-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .attachment-info:hover {
+            color: inherit;
+            opacity: 0.8;
+        }
+
+        .attachment-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .attachment-icon.image { background: #dbeafe; color: #1e40af; }
+        .attachment-icon.document { background: #fee2e2; color: #991b1b; }
+        .attachment-icon.video { background: #fef3c7; color: #92400e; }
+        .attachment-icon.audio { background: #dcfce7; color: #166534; }
+
+        .attachment-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .attachment-name {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .attachment-size {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .message-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .message-status {
+            margin-left: 0.25rem;
+        }
+
+        .btn-reply {
+            background: none;
+            border: none;
+            color: inherit;
+            opacity: 0.6;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-reply:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .message.received .btn-reply:hover {
+            background: #f3f4f6;
+        }
+
+        .chat-input {
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+        }
+
+        .reply-preview {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+
+        .reply-preview.show {
+            display: block;
+        }
+
+        .reply-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .reply-preview-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .btn-cancel-reply {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .reply-preview-content {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .message-input {
+            flex: 1;
+            border: 1px solid #d1d5db;
+            border-radius: 25px;
+            padding: 0.75rem 1rem;
+            resize: none;
+            max-height: 120px;
+            min-height: 45px;
+        }
+
+        .message-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-attachment {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            color: #6b7280;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-attachment:hover {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-send {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-send:hover {
+            background: #3730a3;
+        }
+
+        .btn-send:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .file-preview {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+
+        .file-preview.show {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-preview-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-preview-name {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-preview-size {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .btn-remove-file {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0.5rem 1rem;
+            font-style: italic;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 85vh;
+            }
+            
+            .message-bubble {
+                max-width: 85%;
+            }
+            
+            .chat-header {
+                padding: 1rem;
+            }
+            
+            .chat-input {
+                padding: 1rem;
+            }
+        }
+
+        /* Custom scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Include appropriate navbar based on user type -->
+    {% if current_user.user_type == 'parent' %}
+        {% include 'parent/navbar.html' %}
+    {% elif current_user.user_type == 'teacher' %}
+        {% include 'teacher/navbar.html' %}
+    {% elif current_user.user_type == 'administrator' %}
+        {% include 'admin/navbar.html' %}
+    {% endif %}
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="chat-container">
+                    <!-- Chat Header -->
+                    <div class="chat-header">
+                        <div class="chat-user-info">
+                            <div class="chat-avatar">
+                                {% if other_user.image %}
+                                    <img src="{{ other_user.image }}" alt="{{ other_user.get_full_name() }}" class="w-100 h-100 rounded-circle object-fit-cover">
+                                {% else %}
+                                    {{ other_user.first_name[0] }}{{ other_user.last_name[0] }}
+                                {% endif %}
+                            </div>
+                            <div class="chat-user-details">
+                                <h5>{{ other_user.get_full_name() }}</h5>
+                                <span class="chat-user-role">{{ other_user.user_type }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('chat.conversations') }}" class="back-button">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Messages
+                        </a>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chatMessages">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="message {{ 'sent' if message.sender_id == current_user.id else 'received' }}" data-message-id="{{ message.id }}">
+                                    <div class="message-bubble">
+                                        {% if message.parent_message %}
+                                            <div class="reply-to">
+                                                <div class="reply-to-header">
+                                                    <i class="fas fa-reply me-1"></i>
+                                                    Replying to {{ message.parent_message.sender.get_full_name() }}
+                                                </div>
+                                                <div class="reply-to-text">
+                                                    {{ message.parent_message.message_text[:100] }}{% if message.parent_message.message_text|length > 100 %}...{% endif %}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if message.message_text %}
+                                            <p class="message-text">{{ message.message_text }}</p>
+                                        {% endif %}
+                                        
+                                        {% if message.attachment %}
+                                            <div class="message-attachment">
+                                                <a href="{{ url_for('chat.download_attachment', attachment_id=message.attachment.id) }}" 
+                                                   class="attachment-info" target="_blank">
+                                                    <div class="attachment-icon {{ message.attachment.file_type }}">
+                                                        {% if message.attachment.is_image() %}
+                                                            <i class="fas fa-image"></i>
+                                                        {% elif message.attachment.is_document() %}
+                                                            <i class="fas fa-file-alt"></i>
+                                                        {% elif message.attachment.is_video() %}
+                                                            <i class="fas fa-video"></i>
+                                                        {% elif message.attachment.is_audio() %}
+                                                            <i class="fas fa-music"></i>
+                                                        {% else %}
+                                                            <i class="fas fa-paperclip"></i>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="attachment-details">
+                                                        <div class="attachment-name">{{ message.attachment.original_filename }}</div>
+                                                        <div class="attachment-size">{{ message.attachment.get_file_size_formatted() }}</div>
+                                                    </div>
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <div class="message-actions">
+                                            <div class="message-time">
+                                                {{ message.created_at.strftime('%I:%M %p') }}
+                                                {% if message.sender_id == current_user.id %}
+                                                    <span class="message-status">
+                                                        <i class="fas fa-check{{ '-double' if message.is_read else '' }}"></i>
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <button class="btn-reply" onclick="setReplyTarget({{ message.id }}, '{{ message.sender.get_full_name() }}', '{{ message.message_text|e if message.message_text else 'Attachment' }}')" title="Reply to this message">
+                                                <i class="fas fa-reply"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-comments fa-3x mb-3"></i>
+                                <h5>Start the conversation</h5>
+                                <p>Send a message to begin chatting with {{ other_user.get_full_name() }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typingIndicator">
+                        {{ other_user.get_full_name() }} is typing...
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="chat-input">
+                        <form method="POST" action="{{ url_for('chat.send_message', conversation_id=conversation.id) }}" 
+                              enctype="multipart/form-data" id="messageForm">
+                            
+                            <!-- Reply Preview -->
+                            <div class="reply-preview" id="replyPreview">
+                                <div class="reply-preview-header">
+                                    <span class="reply-preview-title">
+                                        <i class="fas fa-reply me-1"></i>
+                                        Replying to <span id="replyToUser"></span>
+                                    </span>
+                                    <button type="button" class="btn-cancel-reply" onclick="clearReplyTarget()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="reply-preview-content" id="replyToText"></div>
+                            </div>
+                            
+                            <!-- File Preview -->
+                            <div class="file-preview" id="filePreview">
+                                <div class="attachment-icon" id="previewIcon">
+                                    <i class="fas fa-paperclip"></i>
+                                </div>
+                                <div class="file-preview-info">
+                                    <div class="file-preview-name" id="previewName"></div>
+                                    <div class="file-preview-size" id="previewSize"></div>
+                                </div>
+                                <button type="button" class="btn-remove-file" onclick="removeFile()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="input-group">
+                                <textarea class="message-input" 
+                                         name="message" 
+                                         id="messageInput"
+                                         placeholder="Type your message..."
+                                         rows="1"></textarea>
+                                
+                                <div class="input-actions">
+                                    <label for="fileInput" class="btn-attachment">
+                                        <i class="fas fa-paperclip"></i>
+                                    </label>
+                                    <input type="file" 
+                                           id="fileInput" 
+                                           name="attachment" 
+                                           style="display: none;"
+                                           accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.mp4,.mov,.avi,.wmv,.mp3,.wav,.ogg,.m4a">
+                                    
+                                    <!-- Hidden input for parent message ID -->
+                                    <input type="hidden" name="parent_message_id" id="parentMessageId">
+                                    
+                                    <button type="submit" class="btn-send" id="sendButton">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            const fileInput = document.getElementById('fileInput');
+            const filePreview = document.getElementById('filePreview');
+            const chatMessages = document.getElementById('chatMessages');
+            const messageForm = document.getElementById('messageForm');
+            const replyPreview = document.getElementById('replyPreview');
+            const parentMessageId = document.getElementById('parentMessageId');
+            
+            // Auto-resize textarea
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+                
+                // Enable/disable send button
+                updateSendButton();
+            });
+
+            // Handle Enter key
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (canSendMessage()) {
+                        messageForm.submit();
+                    }
+                }
+            });
+
+            // File input handling
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    showFilePreview(file);
+                }
+                updateSendButton();
+            });
+
+            function showFilePreview(file) {
+                const previewIcon = document.getElementById('previewIcon');
+                const previewName = document.getElementById('previewName');
+                const previewSize = document.getElementById('previewSize');
+                
+                // Determine file type and icon
+                const fileType = getFileType(file.name);
+                const iconClass = getFileIcon(fileType);
+                
+                previewIcon.innerHTML = `<i class="${iconClass}"></i>`;
+                previewIcon.className = `attachment-icon ${fileType}`;
+                previewName.textContent = file.name;
+                previewSize.textContent = formatFileSize(file.size);
+                
+                filePreview.classList.add('show');
+            }
+
+            function removeFile() {
+                fileInput.value = '';
+                filePreview.classList.remove('show');
+                updateSendButton();
+            }
+
+            function getFileType(filename) {
+                const ext = filename.split('.').pop().toLowerCase();
+                if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return 'image';
+                if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'].includes(ext)) return 'document';
+                if (['mp4', 'mov', 'avi', 'wmv'].includes(ext)) return 'video';
+                if (['mp3', 'wav', 'ogg', 'm4a'].includes(ext)) return 'audio';
+                return 'document';
+            }
+
+            function getFileIcon(fileType) {
+                switch (fileType) {
+                    case 'image': return 'fas fa-image';
+                    case 'video': return 'fas fa-video';
+                    case 'audio': return 'fas fa-music';
+                    default: return 'fas fa-file-alt';
+                }
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            function canSendMessage() {
+                return messageInput.value.trim() || fileInput.files.length > 0;
+            }
+
+            function updateSendButton() {
+                sendButton.disabled = !canSendMessage();
+            }
+
+            // Reply functionality
+            function setReplyTarget(messageId, senderName, messageText) {
+                parentMessageId.value = messageId;
+                document.getElementById('replyToUser').textContent = senderName;
+                document.getElementById('replyToText').textContent = messageText.length > 100 ? messageText.substring(0, 100) + '...' : messageText;
+                replyPreview.classList.add('show');
+                messageInput.focus();
+            }
+
+            function clearReplyTarget() {
+                parentMessageId.value = '';
+                replyPreview.classList.remove('show');
+            }
+
+            // Scroll to bottom of messages
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Initial scroll to bottom
+            scrollToBottom();
+
+            // Form submission handling
+            messageForm.addEventListener('submit', function() {
+                sendButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                sendButton.disabled = true;
+                
+                // Clear reply target after sending
+                setTimeout(() => {
+                    clearReplyTarget();
+                }, 100);
+            });
+
+            // Auto-dismiss alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+
+            // Make functions global for onclick handlers
+            window.removeFile = removeFile;
+            window.setReplyTarget = setReplyTarget;
+            window.clearReplyTarget = clearReplyTarget;
+        });
+    </script>
+</body>
+</html>

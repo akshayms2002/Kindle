@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .register-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .register-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .role-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            height: 100%;
+        }
+        .role-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            color: inherit;
+            text-decoration: none;
+        }
+        .role-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .parent-card .role-icon {
+            color: #28a745;
+        }
+        .teacher-card .role-icon {
+            color: #007bff;
+        }
+        .admin-card .role-icon {
+            color: #dc3545;
+        }
+        .role-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .role-description {
+            color: #6c757d;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .role-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .role-features li {
+            padding: 0.25rem 0;
+            color: #6c757d;
+        }
+        .role-features li i {
+            color: #28a745;
+            margin-right: 0.5rem;
+        }
+        .admin-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="register-card">
+                    <div class="register-header">
+                        <i class="fas fa-user-plus fa-3x mb-3"></i>
+                        <h2>Join Our School Community</h2>
+                        <p class="mb-0">Choose your role to get started with the registration process</p>
+                    </div>
+                    <div class="p-4">
+                        <div class="row g-4">
+                            <!-- Parent Registration -->
+                            <div class="col-md-4">
+                                <a href="{{ url_for('auth.register_parent') }}" class="role-card parent-card d-block">
+                                    <i class="fas fa-users role-icon"></i>
+                                    <h4 class="role-title">Parent</h4>
+                                    <p class="role-description">Register as a parent to track your child's progress and communicate with teachers</p>
+                                    <ul class="role-features">
+                                        <li><i class="fas fa-check"></i> View child's assessments</li>
+                                        <li><i class="fas fa-check"></i> Submit complaints & feedback</li>
+                                        <li><i class="fas fa-check"></i> Receive announcements</li>
+                                        <li><i class="fas fa-check"></i> Chat with teachers</li>
+                                    </ul>
+                                </a>
+                            </div>
+
+                            <!-- Teacher Registration -->
+                            <div class="col-md-4">
+                                <a href="{{ url_for('auth.register_teacher') }}" class="role-card teacher-card d-block">
+                                    <i class="fas fa-chalkboard-teacher role-icon"></i>
+                                    <h4 class="role-title">Teacher</h4>
+                                    <p class="role-description">Register as a teacher to manage assessments and communicate with parents</p>
+                                    <ul class="role-features">
+                                        <li><i class="fas fa-check"></i> Create student assessments</li>
+                                        <li><i class="fas fa-check"></i> Respond to enquiries</li>
+                                        <li><i class="fas fa-check"></i> Send announcements</li>
+                                        <li><i class="fas fa-check"></i> Chat with parents</li>
+                                    </ul>
+                                </a>
+                            </div>
+
+                            <!-- Administrator Registration -->
+                            <div class="col-md-4">
+                                <a href="{{ url_for('auth.register_administrator') }}" class="role-card admin-card d-block">
+                                    <i class="fas fa-shield-alt role-icon"></i>
+                                    <h4 class="role-title">Administrator</h4>
+                                    <p class="role-description">Register as an administrator with full system management privileges (ADMIN2024SECURE)</p>
+                                    <ul class="role-features">
+                                        <li><i class="fas fa-check"></i> Manage all users</li>
+                                        <li><i class="fas fa-check"></i> Handle complaints</li>
+                                        <li><i class="fas fa-check"></i> System oversight</li>
+                                        <li><i class="fas fa-check"></i> Generate reports</li>
+                                    </ul>
+                                    <div class="admin-notice">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Note:</strong> Requires administrator access code
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <p class="mb-2">Already have an account?</p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login Here
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Back to Home -->
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('main.index') }}" class="text-white text-decoration-none">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

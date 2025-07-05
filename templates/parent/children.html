@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Children</title>
+</head>
+<body>
+    <h1>Children</h1>
+    <ul>
+        {% for child in children %}
+            <li>{{ child.name }} - {{ child.age }} years old</li>
+        {% endfor %}
+    </ul>
+    <a href="/parent">Back to Parent</a>
+</body>
+</html>

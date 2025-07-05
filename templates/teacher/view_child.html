@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ child.get_full_name() }} - Student Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-right: 2rem;
+            flex-shrink: 0;
+            border: 4px solid white;
+            box-shadow: var(--box-shadow);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-info h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            color: #6b7280;
+        }
+
+        .gender-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gender-male {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .gender-female {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-action {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .btn-edit {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-edit:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-assess {
+            background: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-assess:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+        }
+
+        .info-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            margin-bottom: 1rem;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .notes-section {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .notes-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .notes-content {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .assessment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+            transition: var(--transition);
+        }
+
+        .assessment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .assessment-title {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .assessment-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .assessment-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-draft { background: #f3f4f6; color: #6b7280; }
+        .status-completed { background: #dcfce7; color: #166534; }
+        .status-reviewed { background: #dbeafe; color: #1e40af; }
+
+        .assessment-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .guardian-section {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .guardian-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .guardian-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .guardian-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #0369a1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .guardian-details h5 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .guardian-contact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #0369a1;
+        }
+
+        .contact-item i {
+            width: 20px;
+        }
+
+        .tab-section {
+            margin-top: 2rem;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6b7280;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-color: transparent;
+            color: var(--primary-color);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .ml-insights-section {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        .ml-insights-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .classification-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .classification-good { background: #dcfce7; color: #166534; }
+        .classification-medium { background: #fef3c7; color: #92400e; }
+        .classification-bad { background: #fee2e2; color: #991b1b; }
+
+        .intervention-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: #fee2e2;
+            color: #991b1b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .skill-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-cognitive { background: #dbeafe; color: #1e40af; }
+        .skill-language { background: #dcfce7; color: #166534; }
+        .skill-motor { background: #fef3c7; color: #92400e; }
+        .skill-social { background: #fce7f3; color: #9d174d; }
+        .skill-emotional { background: #e0e7ff; color: #3730a3; }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .profile-section {
+                padding: 1.5rem;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .profile-meta {
+                justify-content: center;
+            }
+            
+            .profile-actions {
+                justify-content: center;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .assessment-scores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-child me-3"></i>
+                        Student Profile
+                    </h1>
+                    <p class="page-subtitle">View detailed information and assessments for {{ child.get_full_name() }}</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('teacher.children') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Students
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Profile Section -->
+        <section class="profile-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    {% if child.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + child.image) }}" alt="{{ child.get_full_name() }}">
+                    {% else %}
+                        {{ child.first_name[0] }}{{ child.last_name[0] }}
+                    {% endif %}
+                </div>
+                <div class="profile-info">
+                    <h2>{{ child.get_full_name() }}</h2>
+                    <div class="profile-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-birthday-cake"></i>
+                            <span>{{ child.date_of_birth.strftime('%B %d, %Y') }} ({{ child.get_age_in_years() }} years old)</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-venus-mars"></i>
+                            <span class="gender-badge gender-{{ child.gender }}">{{ child.gender.title() }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Registered: {{ child.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <a href="#" class="btn-action btn-edit">
+                            <i class="fas fa-edit"></i>
+                            Edit Profile
+                        </a>
+                        <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn-action btn-assess">
+                            <i class="fas fa-clipboard-list"></i>
+                            Create Assessment
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Insights Section (if available) -->
+            {% if ml_insights is defined %}
+                <div class="ml-insights-section">
+                    <div class="ml-insights-title">
+                        <i class="fas fa-brain"></i>
+                        AI-Powered Insights
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Classification:</strong>
+                            <span class="classification-badge classification-{{ ml_insights.classification }}">
+                                {{ ml_insights.classification.title() }}
+                            </span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Intervention Status:</strong>
+                            {% if ml_insights.needs_intervention %}
+                                <span class="intervention-badge">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                    Needed
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not needed</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Weakest Skill Area:</strong>
+                            <span class="skill-badge skill-{{ ml_insights.weakest_skill.lower() }}">
+                                {{ ml_insights.weakest_skill }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>AI Recommendations:</strong>
+                        <p class="mt-2">{{ ml_insights.insights|replace('\n', '<br>')|safe }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Personal Information -->
+            <div class="info-section">
+                <h4 class="info-title">
+                    <i class="fas fa-info-circle"></i>
+                    Personal Information
+                </h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">{{ child.get_full_name() }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Date of Birth</div>
+                        <div class="info-value">{{ child.date_of_birth.strftime('%B %d, %Y') }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Age</div>
+                        <div class="info-value">{{ child.get_age_in_years() }} years ({{ child.get_age_in_months() }} months)</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Gender</div>
+                        <div class="info-value">{{ child.gender.title() }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Multiple Birth</div>
+                        <div class="info-value">
+                            {% if child.is_multiple_birth %}
+                                Yes (Birth Order: {{ child.birth_order }})
+                            {% else %}
+                                No
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Registration Date</div>
+                        <div class="info-value">{{ child.created_at.strftime('%B %d, %Y') }}</div>
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                {% if child.notes %}
+                    <div class="notes-section">
+                        <div class="notes-title">
+                            <i class="fas fa-sticky-note"></i>
+                            Additional Notes
+                        </div>
+                        <div class="notes-content">
+                            {{ child.notes }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Guardian Information -->
+                <div class="guardian-section">
+                    <div class="guardian-title">
+                        <i class="fas fa-user-shield"></i>
+                        Parent/Guardian Information
+                    </div>
+                    
+                    {% if guardian %}
+                        <div class="guardian-info">
+                            <div class="guardian-avatar">
+                                {% if guardian.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + guardian.image) }}" alt="{{ guardian.get_full_name() }}">
+                                {% else %}
+                                    {{ guardian.first_name[0] }}{{ guardian.last_name[0] }}
+                                {% endif %}
+                            </div>
+                            <div class="guardian-details">
+                                <h5>{{ guardian.get_full_name() }}</h5>
+                                <div>Parent</div>
+                            </div>
+                        </div>
+                        
+                        <div class="guardian-contact">
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>{{ guardian.email }}</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>{{ guardian.phone }}</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ guardian.address }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <a href="{{ url_for('chat.start_conversation') }}?user_id={{ guardian.id }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-comments me-2"></i>
+                                Message Parent
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Guardian information not available. The parent may have been removed from the system.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs Section -->
+        <section class="tab-section">
+            <ul class="nav nav-tabs" id="childTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="assessments-tab" data-bs-toggle="tab" data-bs-target="#assessments" type="button" role="tab" aria-controls="assessments" aria-selected="true">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Assessments
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab" aria-controls="activity" aria-selected="false">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Activity History
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#medical" type="button" role="tab" aria-controls="medical" aria-selected="false">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        Medical Information
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ml-tab" data-bs-toggle="tab" data-bs-target="#ml-insights" type="button" role="tab" aria-controls="ml-insights" aria-selected="false">
+                        <i class="fas fa-brain me-2"></i>
+                        ML Insights
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="childTabsContent">
+                <!-- Assessments Tab -->
+                <div class="tab-pane fade show active" id="assessments" role="tabpanel" aria-labelledby="assessments-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>Assessment History</h4>
+                        <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-2"></i>
+                            New Assessment
+                        </a>
+                    </div>
+                    
+                    {% if assessments %}
+                        {% for assessment in assessments %}
+                            <div class="assessment-card">
+                                <div class="assessment-header">
+                                    <div>
+                                        <div class="assessment-title">{{ assessment.title }}</div>
+                                        <div class="assessment-meta">
+                                            <span>
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ assessment.created_at.strftime('%B %d, %Y') }}
+                                            </span>
+                                            <span>
+                                                <i class="fas fa-user me-1"></i>
+                                                {{ assessment.assessor.get_full_name() if assessment.assessor else 'Unknown' }}
+                                            </span>
+                                            <span>
+                                                <i class="fas fa-tag me-1"></i>
+                                                {{ assessment.assessment_type.title() if assessment.assessment_type else 'General' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span class="assessment-status status-{{ assessment.status }}">
+                                        {{ assessment.status.title() }}
+                                    </span>
+                                </div>
+                                
+                                {% if assessment.description %}
+                                    <div class="mb-3">
+                                        <strong>Description:</strong>
+                                        <p>{{ assessment.description }}</p>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="assessment-scores">
+                                    <div class="score-item">
+                                        <div class="score-value">{{ assessment.overall_score or '-' }}</div>
+                                        <div class="score-label">Overall</div>
+                                    </div>
+                                    <div class="score-item">
+                                        <div class="score-value">{{ assessment.cognitive_score or '-' }}</div>
+                                        <div class="score-label">Cognitive</div>
+                                    </div>
+                                    <div class="score-item">
+                                        <div class="score-value">{{ assessment.language_score or '-' }}</div>
+                                        <div class="score-label">Language</div>
+                                    </div>
+                                    <div class="score-item">
+                                        <div class="score-value">{{ assessment.motor_score or '-' }}</div>
+                                        <div class="score-label">Motor</div>
+                                    </div>
+                                    <div class="score-item">
+                                        <div class="score-value">{{ assessment.social_emotional_score or '-' }}</div>
+                                        <div class="score-label">Social-Emotional</div>
+                                    </div>
+                                </div>
+                                
+                                {% if assessment.recommendations %}
+                                    <div class="alert alert-info mt-3">
+                                        <strong>AI Recommendations:</strong>
+                                        <p class="mt-2">{{ assessment.recommendations|replace('\n', '<br>')|safe }}</p>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="d-flex justify-content-end mt-3">
+                                    <a href="{{ url_for('teacher.edit_assessment', assessment_id=assessment.id) }}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No assessments have been created for this student yet.
+                            <a href="{{ url_for('teacher.new_assessment') }}?child_id={{ child.id }}" class="alert-link">Create the first assessment</a>.
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Activity History Tab -->
+                <div class="tab-pane fade" id="activity" role="tabpanel" aria-labelledby="activity-tab">
+                    <h4 class="mb-3">Activity History</h4>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Activity tracking is currently being developed. This feature will show attendance records, participation, and other activities.
+                    </div>
+                    
+                    <!-- Placeholder content -->
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Recent Activity</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>Assessment Completed</strong>
+                                        <div class="small text-muted">Cognitive development assessment</div>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">2 days ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>Parent Meeting</strong>
+                                        <div class="small text-muted">Discussed progress with parent</div>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">1 week ago</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>Profile Updated</strong>
+                                        <div class="small text-muted">Contact information updated</div>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">2 weeks ago</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Medical Information Tab -->
+                <div class="tab-pane fade" id="medical" role="tabpanel" aria-labelledby="medical-tab">
+                    <h4 class="mb-3">Medical Information</h4>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Medical information tracking is currently being developed. This feature will show allergies, medical conditions, and other health-related information.
+                    </div>
+                    
+                    <!-- Placeholder content -->
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Medical Records</h5>
+                            <p class="card-text">No medical records available yet. Medical information will be added in a future update.</p>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h6>Allergies</h6>
+                                    <p class="text-muted">None reported</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Medical Conditions</h6>
+                                    <p class="text-muted">None reported</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <h6>Medications</h6>
+                                    <p class="text-muted">None reported</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Emergency Contact</h6>
+                                    <p class="text-muted">Parent/Guardian contact information</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ML Insights Tab -->
+                <div class="tab-pane fade" id="ml-insights" role="tabpanel" aria-labelledby="ml-tab">
+                    <h4 class="mb-3">AI-Powered Insights</h4>
+                    
+                    {% if ml_insights is defined %}
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Performance Classification</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 text-center">
+                                        <div class="classification-badge classification-{{ ml_insights.classification }} d-inline-block px-4 py-2 mb-2" style="font-size: 1.2rem;">
+                                            {{ ml_insights.classification.upper() }}
+                                        </div>
+                                        <p>Overall performance classification based on assessment scores</p>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        {% if ml_insights.needs_intervention %}
+                                            <div class="intervention-badge d-inline-block px-4 py-2 mb-2" style="font-size: 1.2rem;">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                INTERVENTION NEEDED
+                                            </div>
+                                        {% else %}
+                                            <div class="badge bg-success d-inline-block px-4 py-2 mb-2" style="font-size: 1.2rem;">
+                                                <i class="fas fa-check-circle me-2"></i>
+                                                ON TRACK
+                                            </div>
+                                        {% endif %}
+                                        <p>Early intervention status based on anomaly detection</p>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="skill-badge skill-{{ ml_insights.weakest_skill.lower() }} d-inline-block px-4 py-2 mb-2" style="font-size: 1.2rem;">
+                                            {{ ml_insights.weakest_skill }}
+                                        </div>
+                                        <p>Area requiring the most attention based on skill gap analysis</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Detailed AI Recommendations</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="recommendations-content">
+                                    {{ ml_insights.insights|replace('\n', '<br>')|safe }}
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <h6>Suggested Activities</h6>
+                                    <ul class="list-group">
+                                        {% if 'Cognitive' in ml_insights.weakest_skill %}
+                                            <li class="list-group-item">
+                                                <strong>Sorting and Categorizing:</strong> Use objects of different colors, shapes, and sizes for sorting activities
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Memory Games:</strong> Simple memory matching games with cards or objects
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Problem-Solving:</strong> Age-appropriate puzzles and building blocks
+                                            </li>
+                                        {% elif 'Language' in ml_insights.weakest_skill %}
+                                            <li class="list-group-item">
+                                                <strong>Storytelling:</strong> Read stories and ask questions about the characters and plot
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Vocabulary Building:</strong> Name objects, describe pictures, and introduce new words
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Conversation Practice:</strong> Encourage the child to talk about their day and experiences
+                                            </li>
+                                        {% elif 'Motor' in ml_insights.weakest_skill %}
+                                            <li class="list-group-item">
+                                                <strong>Fine Motor Skills:</strong> Drawing, cutting with scissors, stringing beads
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Gross Motor Skills:</strong> Jumping, hopping, throwing and catching balls
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Balance Activities:</strong> Walking on a line, standing on one foot
+                                            </li>
+                                        {% elif 'Social' in ml_insights.weakest_skill or 'Emotional' in ml_insights.weakest_skill %}
+                                            <li class="list-group-item">
+                                                <strong>Emotion Recognition:</strong> Identify emotions in pictures and stories
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Cooperative Play:</strong> Games that require taking turns and sharing
+                                            </li>
+                                            <li class="list-group-item">
+                                                <strong>Role-Playing:</strong> Act out different scenarios to practice social skills
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            ML insights are not available yet. Complete at least one assessment to generate AI-powered insights.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-dismiss alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Performance Report - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-section, .report-section, .chart-section, .metrics-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .summary-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .summary-label {
+            color: #6b7280;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .chart-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-export {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-export:hover {
+            background: #3730a3;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .metric-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .health-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .health-good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .health-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .health-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .activity-table th, .activity-table td {
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .activity-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .activity-table tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        @media (max-width: 768px) {
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Admin Navbar -->
+    {% include 'admin/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-server me-3"></i>
+                        System Performance Report
+                    </h1>
+                    <p class="mb-0 opacity-75">System health indicators and performance metrics</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <h4 class="mb-3">
+                <i class="fas fa-filter me-2"></i>
+                Report Filters
+            </h4>
+            
+            <form method="GET" id="filterForm">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Start Date</label>
+                        <input type="date" class="form-control" name="start_date" value="{{ filters.start_date or '' }}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">End Date</label>
+                        <input type="date" class="form-control" name="end_date" value="{{ filters.end_date or '' }}">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Apply
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- System Health Overview -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-heartbeat me-2"></i>
+                System Health Overview
+            </h4>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-title">
+                            <i class="fas fa-check-circle text-success"></i>
+                            System Status
+                        </div>
+                        <div class="metric-value">
+                            <span class="health-indicator health-good">
+                                <i class="fas fa-check-circle"></i>
+                                {{ report_data.system_health }}
+                            </span>
+                        </div>
+                        <div class="metric-description">
+                            Current system health status based on database activity and response times
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-title">
+                            <i class="fas fa-clock text-primary"></i>
+                            Estimated Uptime
+                        </div>
+                        <div class="metric-value">{{ report_data.uptime_estimate }}</div>
+                        <div class="metric-description">
+                            Estimated system uptime based on activity patterns
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-title">
+                            <i class="fas fa-database text-primary"></i>
+                            Database Records
+                        </div>
+                        <div class="metric-value">{{ report_data.total_database_records }}</div>
+                        <div class="metric-description">
+                            Total records in the database
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-title">
+                            <i class="fas fa-comment-alt text-warning"></i>
+                            Recent Complaints
+                        </div>
+                        <div class="metric-value">{{ report_data.recent_activity.complaints }}</div>
+                        <div class="metric-description">
+                            Complaints submitted in the last 30 days
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-title">
+                            <i class="fas fa-bullhorn text-danger"></i>
+                            Recent Announcements
+                        </div>
+                        <div class="metric-value">{{ report_data.recent_activity.announcements }}</div>
+                        <div class="metric-description">
+                            Announcements published in the last 30 days
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity Chart -->
+        <section class="chart-section">
+            <h4 class="mb-3">
+                <i class="fas fa-chart-line me-2"></i>
+                System Activity Trend
+            </h4>
+            
+            <div class="chart-container">
+                <img src="data:image/png;base64,{{ activity_chart }}" alt="Activity Chart" class="chart-image">
+            </div>
+            
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Activity Analysis</h6>
+                <p class="mb-0">
+                    The chart above shows the total system activity (complaints, announcements, and enquiries) over the last 30 days. 
+                    This provides insight into usage patterns and peak activity periods.
+                </p>
+            </div>
+        </section>
+
+        <!-- Daily Activity Table -->
+        <section class="metrics-section">
+            <h4 class="mb-3">
+                <i class="fas fa-calendar-day me-2"></i>
+                Daily Activity Breakdown (Last 7 Days)
+            </h4>
+            
+            <div class="table-responsive">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Complaints</th>
+                            <th>Announcements</th>
+                            <th>Enquiries</th>
+                            <th>Total Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for date, data in report_data.daily_activity.items()[:7] %}
+                        <tr>
+                            <td>{{ date }}</td>
+                            <td>{{ data.complaints }}</td>
+                            <td>{{ data.announcements }}</td>
+                            <td>{{ data.enquiries }}</td>
+                            <td><strong>{{ data.total }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-download me-2"></i>
+                Export Report
+            </h4>
+            
+            <div class="export-buttons">
+                <a href="{{ url_for('admin.export_report', report_type='system', format='csv') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-csv"></i>
+                    Export to CSV
+                </a>
+                <a href="{{ url_for('admin.export_report', report_type='system', format='xlsx') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-excel"></i>
+                    Export to Excel
+                </a>
+                <a href="{{ url_for('admin.export_report', report_type='system', format='pdf') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-pdf"></i>
+                    Export to PDF
+                </a>
+            </div>
+        </section>
+
+        <!-- System Recommendations -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-lightbulb me-2"></i>
+                System Recommendations
+            </h4>
+            
+            <div class="alert alert-primary">
+                <h6><i class="fas fa-info-circle me-2"></i>Performance Insights</h6>
+                <ul class="mb-0">
+                    <li>System is currently operating at optimal performance levels</li>
+                    <li>Database activity is within expected parameters</li>
+                    <li>Consider implementing additional monitoring for more detailed metrics</li>
+                    <li>Regular database maintenance is recommended to maintain performance</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add loading state to export buttons
+        document.querySelectorAll('.btn-export').forEach(button => {
+            button.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Exporting...';
+                this.style.pointerEvents = 'none';
+                
+                // Re-enable after 3 seconds
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>

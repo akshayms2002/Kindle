@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcement Management - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Quill Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .announcements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .announcement-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .announcement-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+
+        .announcement-card.urgent::before {
+            background: var(--danger-color);
+        }
+
+        .announcement-card.draft {
+            opacity: 0.7;
+            border-style: dashed;
+        }
+
+        .announcement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .announcement-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .announcement-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .type-general { background: #e0e7ff; color: #3730a3; }
+        .type-event { background: #fef3c7; color: #92400e; }
+        .type-emergency { background: #fee2e2; color: #991b1b; }
+
+        .status-published { background: #dcfce7; color: #166534; }
+        .status-draft { background: #f3f4f6; color: #6b7280; }
+
+        .urgent-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .announcement-content {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .announcement-content::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(transparent, white);
+        }
+
+        .announcement-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-view:hover {
+            background: #3730a3;
+            color: white;
+        }
+
+        .btn-edit {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-edit:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-toggle {
+            background: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-toggle:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .create-announcement-form {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .quill-editor {
+            height: 200px;
+            margin-bottom: 3rem;
+        }
+
+        .no-announcements {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-announcements i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .filter-section {
+                padding: 1.5rem;
+            }
+            
+            .create-announcement-form {
+                padding: 1.5rem;
+            }
+            
+            .announcements-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Admin Navbar -->
+    {% include 'admin/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-bullhorn me-3"></i>
+                        Announcement Management
+                    </h1>
+                    <p class="mb-0 opacity-75">Create, manage, and publish school-wide announcements</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <span class="stat-number">{{ announcements|selectattr('is_active')|list|length }}</span>
+                            <div class="stat-label">Published</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">{{ announcements|rejectattr('is_active')|list|length }}</span>
+                            <div class="stat-label">Drafts</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">{{ announcements|selectattr('is_urgent')|list|length }}</span>
+                            <div class="stat-label">Urgent</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Create Announcement Form -->
+        <section class="create-announcement-form" id="createForm" style="display: none;">
+            <h4 class="mb-3">
+                <i class="fas fa-plus me-2"></i>
+                Create New Announcement
+            </h4>
+            
+            <form method="POST" action="{{ url_for('admin.new_announcement') }}" id="announcementForm">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="title" id="announcementTitle" placeholder="Enter announcement title" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Type</label>
+                        <select class="form-select" name="announcement_type" id="announcementType">
+                            <option value="general">General</option>
+                            <option value="event">Event</option>
+                            <option value="emergency">Emergency</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Publication Date</label>
+                        <input type="datetime-local" class="form-control" name="publish_date" id="publishDate">
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <label class="form-label fw-semibold">Content <span class="text-danger">*</span></label>
+                    <div id="editor" class="quill-editor"></div>
+                    <input type="hidden" name="content" id="announcementContent">
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_urgent" id="isUrgent">
+                            <label class="form-check-label fw-semibold" for="isUrgent">
+                                Mark as Urgent
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="save_as_draft" id="saveAsDraft">
+                            <label class="form-check-label fw-semibold" for="saveAsDraft">
+                                Save as Draft
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 justify-content-end mt-4">
+                    <button type="button" class="btn btn-secondary" onclick="cancelCreate()">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Announcement
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>
+                    Filter Announcements
+                </h4>
+                <button class="btn btn-primary" onclick="showCreateForm()">
+                    <i class="fas fa-plus me-2"></i>New Announcement
+                </button>
+            </div>
+            
+            <form id="filterForm">
+                <div class="row g-3">
+                    <!-- Date Range Filters -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Publication Date From</label>
+                        <input type="date" class="form-control" id="publicationFromDate" name="publicationFromDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Publication Date To</label>
+                        <input type="date" class="form-control" id="publicationToDate" name="publicationToDate">
+                    </div>
+                    
+                    <!-- Type Filter -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Type</label>
+                        <select class="form-select" id="typeFilter" name="typeFilter">
+                            <option value="">All Types</option>
+                            <option value="general">General</option>
+                            <option value="event">Event</option>
+                            <option value="emergency">Emergency</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <!-- Status Filter -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" id="statusFilter" name="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Search Filter -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Search</label>
+                        <input type="text" class="form-control" id="searchText" name="searchText" placeholder="Search by title or content...">
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+                        <button type="button" class="btn btn-primary flex-fill" onclick="applyFilters()">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Announcements Grid -->
+        <section class="announcements-grid" id="announcementsGrid">
+            {% if announcements %}
+                {% for announcement in announcements %}
+                <div class="announcement-card {{ 'urgent' if announcement.is_urgent }} {{ 'draft' if not announcement.is_active }}"
+                     data-id="{{ announcement.id }}"
+                     data-title="{{ announcement.title.lower() }}"
+                     data-content="{{ announcement.content.lower() }}"
+                     data-type="{{ announcement.announcement_type }}"
+                     data-status="{{ 'published' if announcement.is_active else 'draft' }}"
+                     data-urgent="{{ 'true' if announcement.is_urgent else 'false' }}"
+                     data-date="{{ announcement.publish_date.isoformat() }}">
+                    
+                    <div class="announcement-header">
+                        <div class="flex-grow-1">
+                            <h5 class="announcement-title">{{ announcement.title }}</h5>
+                            <div class="announcement-meta">
+                                <span class="meta-badge type-{{ announcement.announcement_type }}">
+                                    {{ announcement.announcement_type.title() }}
+                                </span>
+                                <span class="meta-badge status-{{ 'published' if announcement.is_active else 'draft' }}">
+                                    {{ 'Published' if announcement.is_active else 'Draft' }}
+                                </span>
+                                {% if announcement.is_urgent %}
+                                <span class="urgent-badge">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                    URGENT
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="announcement-content">
+                        {{ announcement.content }}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ announcement.publish_date.strftime('%B %d, %Y at %I:%M %p') }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>
+                            {{ announcement.sender.get_full_name() if announcement.sender }}
+                        </small>
+                    </div>
+                    
+                    <div class="announcement-actions">
+                        <button class="btn btn-view btn-sm" onclick="viewAnnouncement({{ announcement.id }})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-edit btn-sm" onclick="editAnnouncement({{ announcement.id }})" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-toggle btn-sm" onclick="toggleAnnouncement({{ announcement.id }})" title="{{ 'Unpublish' if announcement.is_active else 'Publish' }}">
+                            <i class="fas fa-{{ 'eye-slash' if announcement.is_active else 'eye' }}"></i>
+                        </button>
+                        <button class="btn btn-delete btn-sm" onclick="deleteAnnouncement({{ announcement.id }})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-announcements">
+                    <i class="fas fa-bullhorn"></i>
+                    <h4>No announcements yet</h4>
+                    <p>Create your first announcement to get started.</p>
+                    <button class="btn btn-primary" onclick="showCreateForm()">
+                        <i class="fas fa-plus me-2"></i>Create First Announcement
+                    </button>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Announcement Detail Modal -->
+    <div class="modal fade" id="announcementModal" tabindex="-1" aria-labelledby="announcementModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="announcementModalLabel">Announcement Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="announcementModalBody">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="editCurrentAnnouncement()">Edit Announcement</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script>
+        let quill;
+        let currentAnnouncementId = null;
+
+        // Initialize Quill editor
+        document.addEventListener('DOMContentLoaded', function() {
+            quill = new Quill('#editor', {
+                theme: 'snow',
+                placeholder: 'Write your announcement content here...',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        ['link', 'blockquote'],
+                        ['clean']
+                    ]
+                }
+            });
+
+            // Set default publication date to now
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('publishDate').value = now.toISOString().slice(0, 16);
+        });
+
+        // Form management
+        function showCreateForm() {
+            document.getElementById('createForm').style.display = 'block';
+            document.getElementById('createForm').scrollIntoView({ behavior: 'smooth' });
+            quill.setText('');
+        }
+
+        function cancelCreate() {
+            document.getElementById('createForm').style.display = 'none';
+            document.getElementById('announcementForm').reset();
+            quill.setText('');
+        }
+
+        // Form submission
+        document.getElementById('announcementForm').addEventListener('submit', function(e) {
+            // Get content from Quill editor
+            const content = quill.root.innerHTML;
+            document.getElementById('announcementContent').value = content;
+            
+            // Validate content
+            if (quill.getText().trim().length === 0) {
+                e.preventDefault();
+                alert('Please enter announcement content.');
+                return;
+            }
+        });
+
+        // Filter functionality
+        function applyFilters() {
+            const filters = {
+                publicationFromDate: document.getElementById('publicationFromDate').value,
+                publicationToDate: document.getElementById('publicationToDate').value,
+                type: document.getElementById('typeFilter').value,
+                status: document.getElementById('statusFilter').value,
+                search: document.getElementById('searchText').value.toLowerCase()
+            };
+
+            const cards = document.querySelectorAll('.announcement-card');
+            
+            cards.forEach(card => {
+                let show = true;
+                
+                // Date filters
+                if (filters.publicationFromDate) {
+                    const cardDate = new Date(card.dataset.date);
+                    const filterDate = new Date(filters.publicationFromDate);
+                    if (cardDate < filterDate) show = false;
+                }
+                
+                if (filters.publicationToDate) {
+                    const cardDate = new Date(card.dataset.date);
+                    const filterDate = new Date(filters.publicationToDate + 'T23:59:59');
+                    if (cardDate > filterDate) show = false;
+                }
+                
+                // Type filter
+                if (filters.type && card.dataset.type !== filters.type) {
+                    show = false;
+                }
+                
+                // Status filter
+                if (filters.status && card.dataset.status !== filters.status) {
+                    show = false;
+                }
+                
+                // Search filter
+                if (filters.search) {
+                    const searchableText = `${card.dataset.title} ${card.dataset.content}`;
+                    if (!searchableText.includes(filters.search)) {
+                        show = false;
+                    }
+                }
+                
+                card.style.display = show ? '' : 'none';
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('filterForm').reset();
+            document.querySelectorAll('.announcement-card').forEach(card => {
+                card.style.display = '';
+            });
+        }
+
+        // Announcement actions
+        function viewAnnouncement(announcementId) {
+            currentAnnouncementId = announcementId;
+            const modalBody = document.getElementById('announcementModalBody');
+            
+            // Show loading
+            modalBody.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading announcement details...</p>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
+            modal.show();
+            
+            // Simulate loading announcement details
+            setTimeout(() => {
+                modalBody.innerHTML = `
+                    <div class="announcement-details">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Announcement ID:</strong> #${announcementId}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Status:</strong> <span class="meta-badge status-published">Published</span>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Type:</strong> <span class="meta-badge type-general">General</span>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Priority:</strong> <span class="priority-badge priority-medium">Normal</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Title:</strong> Sample Announcement Title
+                        </div>
+                        <div class="mb-3">
+                            <strong>Content:</strong>
+                            <div class="mt-2 p-3 bg-light rounded">
+                                This is the full content of the announcement that would be loaded from the database.
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Published:</strong> ${new Date().toLocaleDateString()}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Author:</strong> {{ current_user.get_full_name() }}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        function editAnnouncement(announcementId) {
+            // Implementation for editing announcement
+            console.log('Edit announcement:', announcementId);
+        }
+
+        function toggleAnnouncement(announcementId) {
+            if (confirm('Are you sure you want to change the publication status of this announcement?')) {
+                // Implementation for toggling announcement status
+                fetch(`/admin/announcements/${announcementId}/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error updating announcement status');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error updating announcement status');
+                });
+            }
+        }
+
+        function deleteAnnouncement(announcementId) {
+            if (confirm('Are you sure you want to delete this announcement? This action cannot be undone.')) {
+                fetch(`/admin/announcements/${announcementId}/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error deleting announcement');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error deleting announcement');
+                });
+            }
+        }
+
+        function editCurrentAnnouncement() {
+            if (currentAnnouncementId) {
+                editAnnouncement(currentAnnouncementId);
+            }
+        }
+
+        // Real-time search
+        document.getElementById('searchText').addEventListener('input', function() {
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = setTimeout(() => {
+                applyFilters();
+            }, 300);
+        });
+
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

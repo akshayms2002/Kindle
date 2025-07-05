@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Complaints - Teacher Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .filter-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-filter {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-filter:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-reset:hover {
+            background: #4b5563;
+            color: white;
+        }
+
+        .complaints-table {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            background: #f8fafc;
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 1rem;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .table th:hover {
+            background: #f1f5f9;
+        }
+
+        .table th.sortable::after {
+            content: '\f0dc';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.75rem;
+            opacity: 0.3;
+        }
+
+        .table th.sort-asc::after {
+            content: '\f0de';
+            opacity: 1;
+            color: var(--primary-color);
+        }
+
+        .table th.sort-desc::after {
+            content: '\f0dd';
+            opacity: 1;
+            color: var(--primary-color);
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-resolved { background: #dcfce7; color: #166534; }
+        .status-deleted { background: #fee2e2; color: #991b1b; }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-view:hover {
+            background: #3730a3;
+            color: white;
+        }
+
+        .btn-resolve {
+            background: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-resolve:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .complaint-preview {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .complaint-preview:hover {
+            white-space: normal;
+            overflow: visible;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .filter-section {
+                padding: 1.5rem;
+            }
+            
+            .complaints-table {
+                padding: 1.5rem;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-responsive {
+                font-size: 0.8rem;
+            }
+            
+            .complaint-preview {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Teacher Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-comment-alt me-3"></i>
+                        Manage Complaints
+                    </h1>
+                    <p class="page-subtitle">View, respond to, and resolve parent complaints efficiently</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <span class="stat-number">{{ complaints|selectattr('status', 'equalto', 'pending')|list|length }}</span>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">{{ complaints|selectattr('status', 'equalto', 'resolved')|list|length }}</span>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">{{ complaints|length }}</span>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <h3 class="filter-title">
+                <i class="fas fa-filter"></i>
+                Filter Complaints
+            </h3>
+            
+            <form id="filterForm">
+                <div class="row g-3">
+                    <!-- Date Range Filters -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Submission Date From</label>
+                        <input type="date" class="form-control" id="submissionFromDate" name="submissionFromDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Submission Date To</label>
+                        <input type="date" class="form-control" id="submissionToDate" name="submissionToDate">
+                    </div>
+                    
+                    <!-- Status Filter -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" id="statusFilter" name="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="deleted">Deleted</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <!-- Search Filter -->
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Search</label>
+                        <input type="text" class="form-control" id="searchText" name="searchText" placeholder="Search by sender name, subject, or content...">
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+                        <button type="button" class="btn btn-filter flex-fill" onclick="applyFilters()">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                        <button type="button" class="btn btn-reset" onclick="resetFilters()">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Complaints Table -->
+        <section class="complaints-table">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Complaints List</h4>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary me-2" id="resultsCount">{{ complaints|length }} complaints</span>
+                    <select class="form-select" id="entriesPerPage" style="width: auto;" onchange="changeEntriesPerPage()">
+                        <option value="10">10 per page</option>
+                        <option value="25">25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table" id="complaintsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="sender">Parent</th>
+                            <th class="sortable" data-sort="subject">Subject</th>
+                            <th class="sortable" data-sort="body">Description</th>
+                            <th class="sortable" data-sort="status">Status</th>
+                            <th class="sortable" data-sort="date">Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsTableBody">
+                        {% for complaint in complaints %}
+                        <tr class="complaint-row"
+                            data-id="{{ complaint.id }}"
+                            data-sender="{{ complaint.parent.get_full_name().lower() if complaint.parent }}"
+                            data-subject="{{ complaint.subject.lower() }}"
+                            data-body="{{ complaint.body.lower() }}"
+                            data-status="{{ complaint.status }}"
+                            data-date="{{ complaint.reported_date.isoformat() }}">
+                            <td>
+                                <div>
+                                    <div class="fw-semibold">{{ complaint.parent.get_full_name() if complaint.parent else 'Unknown' }}</div>
+                                    <small class="text-muted">ID: {{ complaint.parent_id }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ complaint.subject }}</div>
+                            </td>
+                            <td>
+                                <div class="complaint-preview" title="{{ complaint.body }}">
+                                    {{ complaint.body }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ complaint.status }}">
+                                    {% if complaint.status == 'pending' %}
+                                        <i class="fas fa-clock me-1"></i>
+                                    {% elif complaint.status == 'resolved' %}
+                                        <i class="fas fa-check me-1"></i>
+                                    {% elif complaint.status == 'deleted' %}
+                                        <i class="fas fa-trash me-1"></i>
+                                    {% endif %}
+                                    {{ complaint.status.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ complaint.reported_date.strftime('%m/%d/%Y') }}</div>
+                                <small class="text-muted">{{ complaint.reported_date.strftime('%I:%M %p') }}</small>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-view btn-sm" onclick="viewComplaint({{ complaint.id }})" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {% if complaint.status == 'pending' %}
+                                    <button class="btn btn-resolve btn-sm" onclick="resolveComplaint({{ complaint.id }})" title="Resolve">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- No Results Message -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h4>No complaints found</h4>
+                <p>Try adjusting your filter criteria to see more results.</p>
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Complaints pagination" class="mt-3">
+                <ul class="pagination justify-content-center" id="pagination">
+                    <!-- Pagination will be generated by JavaScript -->
+                </ul>
+            </nav>
+        </section>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal fade" id="complaintModal" tabindex="-1" aria-labelledby="complaintModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="complaintModalLabel">Complaint Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="complaintModalBody">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="resolveBtn" onclick="openResolveModal()">Resolve Complaint</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resolve Complaint Modal -->
+    <div class="modal fade" id="resolveModal" tabindex="-1" aria-labelledby="resolveModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="resolveModalLabel">Resolve Complaint</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" id="resolveForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="resolutionNotes" class="form-label">Resolution Notes</label>
+                            <textarea class="form-control" id="resolutionNotes" name="resolution_notes" rows="4" placeholder="Describe how this complaint was resolved..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check me-2"></i>Resolve Complaint
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allComplaints = [];
+        let filteredComplaints = [];
+        let currentPage = 1;
+        let entriesPerPage = 10;
+        let currentSort = { column: 'date', direction: 'desc' };
+        let currentComplaintId = null;
+
+        // Initialize complaints data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Collect all complaint data
+            const complaintRows = document.querySelectorAll('.complaint-row');
+            allComplaints = Array.from(complaintRows).map(row => ({
+                element: row,
+                id: row.dataset.id,
+                sender: row.dataset.sender,
+                subject: row.dataset.subject,
+                body: row.dataset.body,
+                status: row.dataset.status,
+                date: new Date(row.dataset.date)
+            }));
+            
+            filteredComplaints = [...allComplaints];
+            updateDisplay();
+            
+            // Add event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('searchText').addEventListener('input', function() {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(() => {
+                    applyFilters();
+                }, 300);
+            });
+
+            // Sort headers
+            document.querySelectorAll('.sortable').forEach(header => {
+                header.addEventListener('click', function() {
+                    const column = this.dataset.sort;
+                    if (currentSort.column === column) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.column = column;
+                        currentSort.direction = 'asc';
+                    }
+                    sortComplaints();
+                    updateSortHeaders();
+                });
+            });
+        }
+
+        function applyFilters() {
+            const fromDate = document.getElementById('submissionFromDate').value;
+            const toDate = document.getElementById('submissionToDate').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchText = document.getElementById('searchText').value.toLowerCase();
+
+            filteredComplaints = allComplaints.filter(complaint => {
+                // Date range filter
+                if (fromDate && complaint.date < new Date(fromDate)) return false;
+                if (toDate && complaint.date > new Date(toDate + 'T23:59:59')) return false;
+                
+                // Status filter
+                if (statusFilter && complaint.status !== statusFilter) return false;
+                
+                // Search text filter
+                if (searchText && !complaint.sender.includes(searchText) && 
+                    !complaint.subject.includes(searchText) && 
+                    !complaint.body.includes(searchText)) return false;
+                
+                return true;
+            });
+
+            currentPage = 1;
+            updateDisplay();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterForm').reset();
+            filteredComplaints = [...allComplaints];
+            currentPage = 1;
+            updateDisplay();
+        }
+
+        function sortComplaints() {
+            filteredComplaints.sort((a, b) => {
+                let aValue, bValue;
+                
+                switch (currentSort.column) {
+                    case 'sender':
+                        aValue = a.sender;
+                        bValue = b.sender;
+                        break;
+                    case 'subject':
+                        aValue = a.subject;
+                        bValue = b.subject;
+                        break;
+                    case 'body':
+                        aValue = a.body;
+                        bValue = b.body;
+                        break;
+                    case 'status':
+                        aValue = a.status;
+                        bValue = b.status;
+                        break;
+                    case 'date':
+                        aValue = a.date;
+                        bValue = b.date;
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (aValue < bValue) return currentSort.direction === 'asc' ? -1 : 1;
+                if (aValue > bValue) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            updateDisplay();
+        }
+
+        function updateSortHeaders() {
+            document.querySelectorAll('.sortable').forEach(header => {
+                header.classList.remove('sort-asc', 'sort-desc');
+                if (header.dataset.sort === currentSort.column) {
+                    header.classList.add(`sort-${currentSort.direction}`);
+                }
+            });
+        }
+
+        function changeEntriesPerPage() {
+            entriesPerPage = parseInt(document.getElementById('entriesPerPage').value);
+            currentPage = 1;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const tbody = document.getElementById('complaintsTableBody');
+            const noResults = document.getElementById('noResults');
+            const table = document.querySelector('.table-responsive');
+            
+            // Hide all rows first
+            allComplaints.forEach(complaint => {
+                complaint.element.style.display = 'none';
+            });
+            
+            if (filteredComplaints.length === 0) {
+                table.style.display = 'none';
+                noResults.style.display = 'block';
+                document.getElementById('pagination').innerHTML = '';
+                document.getElementById('resultsCount').textContent = '0 complaints';
+            } else {
+                table.style.display = 'block';
+                noResults.style.display = 'none';
+                
+                // Calculate pagination
+                const startIndex = (currentPage - 1) * entriesPerPage;
+                const endIndex = Math.min(startIndex + entriesPerPage, filteredComplaints.length);
+                
+                // Show current page rows
+                for (let i = startIndex; i < endIndex; i++) {
+                    filteredComplaints[i].element.style.display = '';
+                    tbody.appendChild(filteredComplaints[i].element);
+                }
+                
+                updatePagination();
+                document.getElementById('resultsCount').textContent = `${filteredComplaints.length} complaints`;
+            }
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredComplaints.length / entriesPerPage);
+            const pagination = document.getElementById('pagination');
+            
+            // Generate pagination
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+                </li>
+            `;
+            
+            // Page numbers
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage < maxVisiblePages - 1) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `;
+            }
+            
+            // Next button
+            paginationHTML += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+                </li>
+            `;
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredComplaints.length / entriesPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                updateDisplay();
+            }
+        }
+
+        function viewComplaint(complaintId) {
+            currentComplaintId = complaintId;
+            const modalBody = document.getElementById('complaintModalBody');
+            const resolveBtn = document.getElementById('resolveBtn');
+            
+            // Show loading
+            modalBody.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading complaint details...</p>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('complaintModal'));
+            modal.show();
+            
+            // Find the complaint in our data
+            const complaint = allComplaints.find(c => c.id == complaintId);
+            
+            // Show or hide resolve button based on status
+            if (complaint && complaint.status === 'pending') {
+                resolveBtn.style.display = 'block';
+            } else {
+                resolveBtn.style.display = 'none';
+            }
+            
+            // Simulate loading complaint details (in a real app, you'd fetch this from the server)
+            setTimeout(() => {
+                modalBody.innerHTML = `
+                    <div class="complaint-details">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Complaint ID:</strong> #${complaintId}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Status:</strong> 
+                                <span class="status-badge status-${complaint ? complaint.status : 'pending'}">
+                                    ${complaint ? complaint.status.charAt(0).toUpperCase() + complaint.status.slice(1) : 'Pending'}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Parent:</strong> ${complaint ? complaint.sender.charAt(0).toUpperCase() + complaint.sender.slice(1) : 'Unknown'}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Submitted:</strong> ${complaint ? complaint.date.toLocaleDateString() : new Date().toLocaleDateString()}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Subject:</strong> ${complaint ? complaint.subject : 'Sample complaint subject'}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Description:</strong>
+                            <p class="mt-2 p-3 bg-light rounded">${complaint ? complaint.body : 'This is a detailed description of the complaint.'}</p>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h6>Resolution Notes</h6>
+                        ${complaint && complaint.status === 'resolved' ? 
+                            '<p class="p-3 bg-light rounded">This complaint has been resolved.</p>' : 
+                            '<p class="text-muted">No resolution notes available yet.</p>'}
+                    </div>
+                `;
+            }, 500);
+        }
+
+        function openResolveModal() {
+            const resolveForm = document.getElementById('resolveForm');
+            resolveForm.action = `/teacher/complaints/${currentComplaintId}/respond`;
+            
+            const complaintModal = bootstrap.Modal.getInstance(document.getElementById('complaintModal'));
+            complaintModal.hide();
+            
+            const resolveModal = new bootstrap.Modal(document.getElementById('resolveModal'));
+            resolveModal.show();
+        }
+
+        function resolveComplaint(complaintId) {
+            currentComplaintId = complaintId;
+            openResolveModal();
+        }
+
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Initialize sort headers
+        updateSortHeaders();
+    </script>
+</body>
+</html>

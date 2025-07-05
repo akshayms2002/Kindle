@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements - Parent Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .filter-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-filter {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-filter:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-reset:hover {
+            background: #4b5563;
+            color: white;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .announcement-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .announcement-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .announcement-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+
+        .announcement-card.urgent::before {
+            background: var(--danger-color);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .announcement-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .announcement-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .announcement-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .type-general { background: #e0e7ff; color: #3730a3; }
+        .type-event { background: #fef3c7; color: #92400e; }
+        .type-emergency { background: #fee2e2; color: #991b1b; }
+
+        .sender-role {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .sender-role.administrator {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .sender-role.teacher {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .urgent-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .announcement-content {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .announcement-date {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .filter-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-badge .remove-filter {
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .filter-badge .remove-filter:hover {
+            opacity: 1;
+        }
+
+        .active-filters {
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .filter-section {
+                padding: 1.5rem;
+            }
+            
+            .results-section {
+                padding: 1.5rem;
+            }
+            
+            .announcement-card {
+                padding: 1rem;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .sort-controls {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'parent/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-bullhorn me-3"></i>
+                        School Announcements
+                    </h1>
+                    <p class="page-subtitle">Stay informed with the latest updates from your school community</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-flex align-items-center justify-content-lg-end gap-3">
+                        <div class="text-center">
+                            <div class="h4 mb-0">{{ announcements|length }}</div>
+                            <small>Total Announcements</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="h4 mb-0">{{ announcements|selectattr('is_urgent')|list|length }}</div>
+                            <small>Urgent</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <h3 class="filter-title">
+                <i class="fas fa-filter"></i>
+                Filter Announcements
+            </h3>
+            
+            <form id="filterForm">
+                <div class="row g-3">
+                    <!-- Date Range Filters -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">From Date</label>
+                        <input type="date" class="form-control" id="fromDate" name="fromDate">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">To Date</label>
+                        <input type="date" class="form-control" id="toDate" name="toDate">
+                    </div>
+                    
+                    <!-- Announcement Type Filter -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Announcement Type</label>
+                        <select class="form-select" id="announcementType" name="announcementType">
+                            <option value="">All Types</option>
+                            <option value="general">General</option>
+                            <option value="event">Event</option>
+                            <option value="emergency">Emergency</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Sender Role Filter -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Sender Role</label>
+                        <select class="form-select" id="senderRole" name="senderRole">
+                            <option value="">All Roles</option>
+                            <option value="administrator">Administrator</option>
+                            <option value="teacher">Teacher</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- <div class="row g-3 mt-2">
+                    Priority Filter -->
+                    <!-- <div class="col-md-3">
+                        <label class="form-label fw-semibold">Priority</label>
+                        <select class="form-select" id="priority" name="priority">
+                            <option value="">All Priorities</option>
+                            <option value="urgent">Urgent Only</option>
+                            <option value="normal">Normal Only</option>
+                        </select>
+                    </div> -->
+                    
+                    <!-- Search Filter -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Search Content</label>
+                        <input type="text" class="form-control" id="searchText" name="searchText" placeholder="Search in title or content...">
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="button" class="btn btn-filter flex-fill" onclick="applyFilters()">
+                            <i class="fas fa-search me-2"></i>Filter
+                        </button>
+                        <button type="button" class="btn btn-reset" onclick="resetFilters()">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Active Filters Display -->
+            <div class="active-filters" id="activeFilters" style="display: none;">
+                <div class="mt-3 pt-3 border-top">
+                    <small class="text-muted fw-semibold">Active Filters:</small>
+                    <div id="filterBadges" class="mt-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section">
+            <div class="results-header">
+                <div class="results-count" id="resultsCount">
+                    Showing all {{ announcements|length }} announcements
+                </div>
+                <div class="sort-controls">
+                    <label class="form-label mb-0 me-2">Sort by:</label>
+                    <select class="form-select" id="sortBy" style="width: auto;" onchange="sortAnnouncements()">
+                        <option value="date-desc">Date (Newest First)</option>
+                        <option value="date-asc">Date (Oldest First)</option>
+                        <option value="title-asc">Title (A-Z)</option>
+                        <option value="title-desc">Title (Z-A)</option>
+                        <option value="type">Type</option>
+                        <option value="urgent">Urgent First</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>Filtering announcements...</p>
+            </div>
+
+            <!-- Announcements List -->
+            <div id="announcementsList">
+                {% for announcement in announcements %}
+                <div class="announcement-card {{ 'urgent' if announcement.is_urgent }}" 
+                     data-date="{{ announcement.publish_date.isoformat() }}"
+                     data-type="{{ announcement.announcement_type }}"
+                     data-sender-role="{{ announcement.sender.user_type if announcement.sender }}"
+                     data-urgent="{{ 'true' if announcement.is_urgent else 'false' }}"
+                     data-title="{{ announcement.title.lower() }}"
+                     data-content="{{ announcement.content.lower() }}">
+                    
+                    <div class="announcement-header">
+                        <div class="flex-grow-1">
+                            <h4 class="announcement-title">{{ announcement.title }}</h4>
+                            <div class="announcement-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-tag"></i>
+                                    <span class="announcement-type type-{{ announcement.announcement_type }}">
+                                        {{ announcement.announcement_type.title() }}
+                                    </span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-user"></i>
+                                    <span class="sender-role {{ announcement.sender.user_type if announcement.sender }}">
+                                        {{ announcement.sender.user_type.title() if announcement.sender }}
+                                    </span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span class="announcement-date">
+                                        {{ announcement.publish_date.strftime('%B %d, %Y at %I:%M %p') }}
+                                    </span>
+                                </div>
+                                {% if announcement.sender %}
+                                <div class="meta-item">
+                                    <i class="fas fa-user-circle"></i>
+                                    <span>{{ announcement.sender.get_full_name() }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if announcement.is_urgent %}
+                        <div class="urgent-badge">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            URGENT
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="announcement-content">
+                        {{ announcement.content }}
+                    </div>
+                    
+                    {% if announcement.expiry_date %}
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Expires: {{ announcement.expiry_date.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- No Results Message -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h4>No announcements found</h4>
+                <p>Try adjusting your filter criteria to see more results.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allAnnouncements = [];
+        let filteredAnnouncements = [];
+
+        // Initialize announcements data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Collect all announcement data
+            const announcementCards = document.querySelectorAll('.announcement-card');
+            allAnnouncements = Array.from(announcementCards).map(card => ({
+                element: card,
+                date: new Date(card.dataset.date),
+                type: card.dataset.type,
+                senderRole: card.dataset.senderRole,
+                urgent: card.dataset.urgent === 'true',
+                title: card.dataset.title,
+                content: card.dataset.content
+            }));
+            
+            filteredAnnouncements = [...allAnnouncements];
+            updateResultsCount();
+        });
+
+        function applyFilters() {
+            showLoading(true);
+            
+            setTimeout(() => {
+                const fromDate = document.getElementById('fromDate').value;
+                const toDate = document.getElementById('toDate').value;
+                const announcementType = document.getElementById('announcementType').value;
+                const senderRole = document.getElementById('senderRole').value;
+                // const priority = document.getElementById('priority').value;
+                const searchText = document.getElementById('searchText').value.toLowerCase();
+
+                filteredAnnouncements = allAnnouncements.filter(announcement => {
+                    // Date range filter
+                    if (fromDate && announcement.date < new Date(fromDate)) return false;
+                    if (toDate && announcement.date > new Date(toDate + 'T23:59:59')) return false;
+                    
+                    // Type filter
+                    if (announcementType && announcement.type !== announcementType) return false;
+                    
+                    // Sender role filter
+                    if (senderRole && announcement.senderRole !== senderRole) return false;
+                    
+                    // Priority filter
+                    // if (priority === 'urgent' && !announcement.urgent) return false;
+                    // if (priority === 'normal' && announcement.urgent) return false;
+                    
+                    // Search text filter
+                    if (searchText && !announcement.title.includes(searchText) && !announcement.content.includes(searchText)) return false;
+                    
+                    return true;
+                });
+
+                displayFilteredResults();
+                updateActiveFilters();
+                showLoading(false);
+            }, 500); // Simulate loading time
+        }
+
+        function resetFilters() {
+            document.getElementById('filterForm').reset();
+            filteredAnnouncements = [...allAnnouncements];
+            displayFilteredResults();
+            hideActiveFilters();
+            updateResultsCount();
+        }
+
+        function displayFilteredResults() {
+            const announcementsList = document.getElementById('announcementsList');
+            const noResults = document.getElementById('noResults');
+            
+            // Hide all announcements first
+            allAnnouncements.forEach(announcement => {
+                announcement.element.style.display = 'none';
+            });
+            
+            if (filteredAnnouncements.length === 0) {
+                announcementsList.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                announcementsList.style.display = 'block';
+                noResults.style.display = 'none';
+                
+                // Show filtered announcements
+                filteredAnnouncements.forEach(announcement => {
+                    announcement.element.style.display = 'block';
+                });
+            }
+            
+            updateResultsCount();
+            sortAnnouncements();
+        }
+
+        function sortAnnouncements() {
+            const sortBy = document.getElementById('sortBy').value;
+            const announcementsList = document.getElementById('announcementsList');
+            
+            filteredAnnouncements.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date-desc':
+                        return b.date - a.date;
+                    case 'date-asc':
+                        return a.date - b.date;
+                    case 'title-asc':
+                        return a.title.localeCompare(b.title);
+                    case 'title-desc':
+                        return b.title.localeCompare(a.title);
+                    case 'type':
+                        return a.type.localeCompare(b.type);
+                    case 'urgent':
+                        if (a.urgent && !b.urgent) return -1;
+                        if (!a.urgent && b.urgent) return 1;
+                        return b.date - a.date; // Secondary sort by date
+                    default:
+                        return b.date - a.date;
+                }
+            });
+            
+            // Reorder DOM elements
+            filteredAnnouncements.forEach(announcement => {
+                announcementsList.appendChild(announcement.element);
+            });
+        }
+
+        function updateResultsCount() {
+            const resultsCount = document.getElementById('resultsCount');
+            const total = allAnnouncements.length;
+            const filtered = filteredAnnouncements.length;
+            
+            if (filtered === total) {
+                resultsCount.textContent = `Showing all ${total} announcements`;
+            } else {
+                resultsCount.textContent = `Showing ${filtered} of ${total} announcements`;
+            }
+        }
+
+        function updateActiveFilters() {
+            const activeFilters = document.getElementById('activeFilters');
+            const filterBadges = document.getElementById('filterBadges');
+            const filters = [];
+            
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const announcementType = document.getElementById('announcementType').value;
+            const senderRole = document.getElementById('senderRole').value;
+            // const priority = document.getElementById('priority').value;
+            const searchText = document.getElementById('searchText').value;
+            
+            if (fromDate) filters.push({ label: `From: ${fromDate}`, field: 'fromDate' });
+            if (toDate) filters.push({ label: `To: ${toDate}`, field: 'toDate' });
+            if (announcementType) filters.push({ label: `Type: ${announcementType}`, field: 'announcementType' });
+            if (senderRole) filters.push({ label: `Role: ${senderRole}`, field: 'senderRole' });
+            if (priority) filters.push({ label: `Priority: ${priority}`, field: 'priority' });
+            if (searchText) filters.push({ label: `Search: "${searchText}"`, field: 'searchText' });
+            
+            if (filters.length > 0) {
+                filterBadges.innerHTML = filters.map(filter => 
+                    `<span class="filter-badge">
+                        ${filter.label}
+                        <i class="fas fa-times remove-filter" onclick="removeFilter('${filter.field}')"></i>
+                    </span>`
+                ).join('');
+                activeFilters.style.display = 'block';
+            } else {
+                hideActiveFilters();
+            }
+        }
+
+        function removeFilter(field) {
+            document.getElementById(field).value = '';
+            applyFilters();
+        }
+
+        function hideActiveFilters() {
+            document.getElementById('activeFilters').style.display = 'none';
+        }
+
+        function showLoading(show) {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const announcementsList = document.getElementById('announcementsList');
+            
+            if (show) {
+                loadingSpinner.style.display = 'block';
+                announcementsList.style.opacity = '0.5';
+            } else {
+                loadingSpinner.style.display = 'none';
+                announcementsList.style.opacity = '1';
+            }
+        }
+
+        // Real-time search
+        document.getElementById('searchText').addEventListener('input', function() {
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = setTimeout(() => {
+                applyFilters();
+            }, 300);
+        });
+
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Set default date range (last 30 days)
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            
+            document.getElementById('toDate').value = today.toISOString().split('T')[0];
+            // Uncomment to set default from date
+            // document.getElementById('fromDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

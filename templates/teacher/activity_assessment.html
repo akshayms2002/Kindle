@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Assessment - Teacher Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .assessment-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-info {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        .activity-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0c4a6e;
+        }
+
+        .domain-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .domain-cognitive { background: #dbeafe; color: #1e40af; }
+        .domain-language { background: #dcfce7; color: #166534; }
+        .domain-motor { background: #fef3c7; color: #92400e; }
+        .domain-social { background: #fce7f3; color: #9d174d; }
+        .domain-adaptive { background: #e0e7ff; color: #3730a3; }
+
+        .assessment-grid {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .grid-header {
+            background: #f8fafc;
+            padding: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: var(--dark-color);
+            display: grid;
+            grid-template-columns: 50px 250px 100px 100px 150px 250px 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .grid-row {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            display: grid;
+            grid-template-columns: 50px 250px 100px 100px 150px 250px 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .grid-row:last-child {
+            border-bottom: none;
+        }
+
+        .grid-row:hover {
+            background: #f8fafc;
+        }
+
+        .grid-row.disabled {
+            opacity: 0.5;
+            background: #f3f4f6;
+        }
+
+        .child-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .child-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .child-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .child-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .child-details {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .gender-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .gender-male { background: #dbeafe; color: #1e40af; }
+        .gender-female { background: #fce7f3; color: #9d174d; }
+
+        .star-rating {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .star {
+            color: #d1d5db;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .star:hover, .star.active {
+            color: #f59e0b;
+        }
+
+        .form-check-input {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .remarks-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .remarks-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .btn-submit {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+            color: white;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f4f6;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-children {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-children i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .assessment-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .assessment-date label {
+            font-weight: 500;
+            margin-bottom: 0;
+        }
+
+        .assessment-date input {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .assessment-date input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .select-all-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .select-all-label {
+            font-weight: 500;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1200px) {
+            .grid-header, .grid-row {
+                grid-template-columns: 50px 200px 80px 80px 120px 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .grid-header, .grid-row {
+                grid-template-columns: 50px 180px 80px 120px 1fr;
+            }
+
+            .grid-header > div:nth-child(4), 
+            .grid-row > div:nth-child(4) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .assessment-section {
+                padding: 1.5rem;
+            }
+            
+            .grid-header, .grid-row {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                padding: 1rem;
+            }
+            
+            .grid-header {
+                display: none;
+            }
+            
+            .grid-row {
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                margin-bottom: 1rem;
+            }
+            
+            .grid-row > div {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid #f3f4f6;
+            }
+            
+            .grid-row > div:last-child {
+                border-bottom: none;
+            }
+            
+            .grid-row > div::before {
+                content: attr(data-label);
+                font-weight: 600;
+            }
+            
+            .child-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .child-avatar {
+                margin-right: 0;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-clipboard-check me-3"></i>
+                        Activity Assessment
+                    </h1>
+                    <p class="page-subtitle">Record assessment data for students who participated in the activity</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('teacher.assessments') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Assessments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Assessment Section -->
+        <section class="assessment-section">
+            <h3 class="section-title">
+                <i class="fas fa-clipboard-list"></i>
+                Activity Assessment Grid
+            </h3>
+            
+            <!-- Activity Information -->
+            <div class="activity-info">
+                <div class="domain-badge" id="domainBadge">Select Activity</div>
+                <h4 class="activity-name" id="activityName">Please select an activity first</h4>
+                <p class="text-muted" id="activityDescription">
+                    To begin the assessment, please go to the Assessments page and select an activity to implement.
+                </p>
+            </div>
+            
+            <!-- Assessment Date -->
+            <div class="assessment-date">
+                <label for="assessmentDate">Assessment Date:</label>
+                <input type="datetime-local" id="assessmentDate" class="form-control">
+            </div>
+            
+            <!-- Select All Checkbox -->
+            <div class="select-all-container">
+                <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                <label class="select-all-label" for="selectAllCheckbox">Select all students as present</label>
+            </div>
+            
+            <!-- Assessment Grid -->
+            <div class="assessment-grid" id="assessmentGrid">
+                <div class="grid-header">
+                    <div>Present</div>
+                    <div>Student</div>
+                    <div>Age</div>
+                    <div>Gender</div>
+                    <div>Rating</div>
+                    <div>Remarks</div>
+                </div>
+                
+                <!-- Grid rows will be populated dynamically -->
+                <div id="gridContent">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Loading students...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3 justify-content-end">
+                <a href="{{ url_for('teacher.assessments') }}" class="btn btn-cancel">
+                    <i class="fas fa-times me-2"></i>
+                    Cancel
+                </a>
+                <button type="button" class="btn btn-submit" id="submitAssessmentBtn">
+                    <i class="fas fa-save me-2"></i>
+                    Submit Assessments
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Submitting assessments...</p>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="successModalLabel">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Assessment Submitted
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="successMessage">Assessments have been successfully submitted.</p>
+                </div>
+                <div class="modal-footer">
+                    <a href="{{ url_for('teacher.assessments') }}" class="btn btn-primary">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Go to Assessments
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const activityId = urlParams.get('activity_id');
+            const activityName = urlParams.get('activity_name');
+            const skillDomainId = urlParams.get('skill_domain_id');
+            const skillDomainName = urlParams.get('skill_domain_name');
+            
+            // Set default assessment date to now
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('assessmentDate').value = now.toISOString().slice(0, 16);
+            
+            // Update activity info if available
+            if (activityName && skillDomainName) {
+                updateActivityInfo(activityName, skillDomainName);
+            }
+            
+            // Load children data
+            loadChildrenData();
+            
+            // Set up event listeners
+            document.getElementById('selectAllCheckbox').addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.participation-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                    toggleRowDisabled(checkbox);
+                });
+            });
+            
+            document.getElementById('submitAssessmentBtn').addEventListener('click', submitAssessments);
+            
+            // Functions
+            function updateActivityInfo(name, domain) {
+                const domainBadge = document.getElementById('domainBadge');
+                const activityNameEl = document.getElementById('activityName');
+                const activityDescEl = document.getElementById('activityDescription');
+                
+                // Set domain badge class based on domain name
+                const domainName = domain.toLowerCase();
+                let domainClass = 'domain-cognitive'; // Default
+                
+                if (domainName.includes('language') || domainName.includes('communication')) {
+                    domainClass = 'domain-language';
+                } else if (domainName.includes('motor') || domainName.includes('physical')) {
+                    domainClass = 'domain-motor';
+                } else if (domainName.includes('social') || domainName.includes('emotional')) {
+                    domainClass = 'domain-social';
+                } else if (domainName.includes('adaptive') || domainName.includes('self-help')) {
+                    domainClass = 'domain-adaptive';
+                }
+                
+                domainBadge.className = 'domain-badge ' + domainClass;
+                domainBadge.textContent = domain;
+                
+                activityNameEl.textContent = name;
+                activityDescEl.textContent = `Record assessment data for students who participated in the "${name}" activity.`;
+            }
+            
+            function loadChildrenData() {
+                fetch('/teacher/api/children_for_assessment')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Failed to fetch children data');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            displayChildrenGrid(data.children);
+                        } else {
+                            throw new Error(data.error || 'Unknown error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        document.getElementById('gridContent').innerHTML = `
+                            <div class="alert alert-danger m-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Error loading students: ${error.message}
+                            </div>
+                        `;
+                    });
+            }
+            
+            function displayChildrenGrid(children) {
+                const gridContent = document.getElementById('gridContent');
+                
+                if (!children || children.length === 0) {
+                    gridContent.innerHTML = `
+                        <div class="no-children">
+                            <i class="fas fa-child"></i>
+                            <h4>No students found</h4>
+                            <p>No students have been registered yet.</p>
+                            <a href="/teacher/children/new" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Register First Student
+                            </a>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let gridHTML = '';
+                
+                children.forEach(child => {
+                    gridHTML += `
+                        <div class="grid-row" data-child-id="${child.id}">
+                            <div data-label="Present">
+                                <input type="checkbox" class="form-check-input participation-checkbox" 
+                                       data-child-id="${child.id}" onchange="toggleRowDisabled(this)">
+                            </div>
+                            <div data-label="Student">
+                                <div class="child-info">
+                                    <div class="child-avatar">
+                                        ${child.image ? 
+                                            `<img src="/static/uploads/${child.image}" alt="${child.full_name}">` : 
+                                            `${child.first_name[0]}${child.last_name[0]}`
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="child-name">${child.full_name}</div>
+                                        <div class="child-details">ID: ${child.id}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div data-label="Age">
+                                ${child.age_years} years<br>
+                                <small class="text-muted">${child.age_months} months</small>
+                            </div>
+                            <div data-label="Gender">
+                                <span class="gender-badge gender-${child.gender}">
+                                    ${child.gender ? child.gender.charAt(0).toUpperCase() + child.gender.slice(1) : 'Unknown'}
+                                </span>
+                            </div>
+                            <div data-label="Rating">
+                                <div class="star-rating" data-child-id="${child.id}">
+                                    <i class="fas fa-star star" data-rating="1" onclick="setRating(this)"></i>
+                                    <i class="fas fa-star star" data-rating="2" onclick="setRating(this)"></i>
+                                    <i class="fas fa-star star" data-rating="3" onclick="setRating(this)"></i>
+                                    <i class="fas fa-star star" data-rating="4" onclick="setRating(this)"></i>
+                                    <i class="fas fa-star star" data-rating="5" onclick="setRating(this)"></i>
+                                </div>
+                            </div>
+                            <div data-label="Remarks">
+                                <textarea class="remarks-input" placeholder="Optional remarks" 
+                                          maxlength="200" data-child-id="${child.id}"></textarea>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                gridContent.innerHTML = gridHTML;
+                
+                // Disable all rows initially
+                document.querySelectorAll('.grid-row').forEach(row => {
+                    row.classList.add('disabled');
+                });
+            }
+            
+            // Make functions global for onclick handlers
+            window.toggleRowDisabled = function(checkbox) {
+                const row = checkbox.closest('.grid-row');
+                if (checkbox.checked) {
+                    row.classList.remove('disabled');
+                } else {
+                    row.classList.add('disabled');
+                    
+                    // Reset rating and remarks
+                    const childId = checkbox.dataset.childId;
+                    const stars = row.querySelectorAll('.star');
+                    stars.forEach(star => star.classList.remove('active'));
+                    
+                    const remarks = row.querySelector('.remarks-input');
+                    if (remarks) remarks.value = '';
+                }
+            };
+            
+            window.setRating = function(star) {
+                const rating = parseInt(star.dataset.rating);
+                const starRating = star.closest('.star-rating');
+                const stars = starRating.querySelectorAll('.star');
+                
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            };
+            
+            function submitAssessments() {
+                // Validate activity info
+                if (!activityName || !skillDomainName) {
+                    alert('Please select an activity first.');
+                    return;
+                }
+                
+                // Get assessment date
+                const assessmentDate = document.getElementById('assessmentDate').value;
+                if (!assessmentDate) {
+                    alert('Please select an assessment date.');
+                    return;
+                }
+                
+                // Collect assessment data
+                const childrenAssessments = [];
+                const rows = document.querySelectorAll('.grid-row');
+                
+                rows.forEach(row => {
+                    const childId = row.dataset.childId;
+                    const participationCheckbox = row.querySelector('.participation-checkbox');
+                    const participated = participationCheckbox.checked;
+                    
+                    // Include all children, marking which ones participated
+                    const childAssessment = {
+                        child_id: childId,
+                        participated: participated
+                    };
+                    
+                    // Only include rating and remarks for participating children
+                    if (participated) {
+                        const stars = row.querySelectorAll('.star.active');
+                        const rating = stars.length;
+                        
+                        if (rating === 0) {
+                            alert('Please provide a rating for all participating students.');
+                            throw new Error('Missing rating');
+                        }
+                        
+                        const remarksInput = row.querySelector('.remarks-input');
+                        const remarks = remarksInput ? remarksInput.value.trim() : '';
+                        
+                        childAssessment.rating = rating;
+                        childAssessment.remarks = remarks;
+                    }
+                    
+                    childrenAssessments.push(childAssessment);
+                });
+                
+                // Check if any children are participating
+                const participatingChildren = childrenAssessments.filter(child => child.participated);
+                if (participatingChildren.length === 0) {
+                    alert('Please select at least one student as present/participated.');
+                    return;
+                }
+                
+                // Prepare data for submission
+                const assessmentData = {
+                    activity_id: activityId,
+                    activity_name: activityName,
+                    skill_domain_id: skillDomainId,
+                    skill_domain_name: skillDomainName,
+                    assessment_date: assessmentDate,
+                    children_assessments: childrenAssessments
+                };
+                
+                // Show loading overlay
+                document.getElementById('loadingOverlay').style.display = 'flex';
+                
+                // Submit data
+                fetch('/teacher/api/submit_activity_assessment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(assessmentData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to submit assessment data');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        const successMessage = document.getElementById('successMessage');
+                        successMessage.textContent = `Successfully created ${data.successful_assessments.length} assessments.`;
+                        
+                        // Show modal
+                        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                        successModal.show();
+                    } else {
+                        throw new Error(data.error || 'Unknown error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error submitting assessment data: ' + error.message);
+                })
+                .finally(() => {
+                    // Hide loading overlay
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

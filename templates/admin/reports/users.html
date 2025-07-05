@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Report - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-section, .report-section, .chart-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .summary-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .summary-label {
+            color: #6b7280;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .chart-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-export {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-export:hover {
+            background: #3730a3;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            background: #f8fafc;
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 1rem;
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .role-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-parent { background: #dcfce7; color: #166534; }
+        .role-teacher { background: #dbeafe; color: #1e40af; }
+        .role-administrator { background: #fef3c7; color: #92400e; }
+
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 768px) {
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Admin Navbar -->
+    {% include 'admin/navbar.html' %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-users me-3"></i>
+                        Users Activity Report
+                    </h1>
+                    <p class="mb-0 opacity-75">Comprehensive user analytics including demographics and activity metrics</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <h4 class="mb-3">
+                <i class="fas fa-filter me-2"></i>
+                Report Filters
+            </h4>
+            
+            <form method="GET" id="filterForm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Start Date</label>
+                        <input type="date" class="form-control" name="start_date" value="{{ filters.start_date or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">End Date</label>
+                        <input type="date" class="form-control" name="end_date" value="{{ filters.end_date or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">User Type</label>
+                        <select class="form-select" name="user_type">
+                            <option value="">All Types</option>
+                            <option value="parent" {{ 'selected' if filters.user_type == 'parent' }}>Parent</option>
+                            <option value="teacher" {{ 'selecte' if filters.user_type == 'teacher' }}>Teacher</option>
+                            <option value="administrator" {{ 'selected' if filters.user_type == 'administrator' }}>Administrator</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="active" {{ 'selected' if filters.status == 'active' }}>Active</option>
+                            <option value="inactive" {{ 'selected' if filters.status == 'inactive' }}>Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <div class="col-md-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Apply Filters
+                        </button>
+                        <a href="{{ url_for('admin.users_report') }}" class="btn btn-secondary">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Executive Summary -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-chart-line me-2"></i>
+                Executive Summary
+            </h4>
+            
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <span class="summary-number">{{ report_data.total_users }}</span>
+                    <div class="summary-label">Total Users</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-number">{{ report_data.active_users }}</span>
+                    <div class="summary-label">Active Users</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-number">{{ report_data.inactive_users }}</span>
+                    <div class="summary-label">Inactive Users</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-number">{{ report_data.recent_logins }}</span>
+                    <div class="summary-label">Recent Logins (30 days)</div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-number">{{ report_data.activity_rate }}%</span>
+                    <div class="summary-label">Activity Rate</div>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Key Insights</h6>
+                <ul class="mb-0">
+                    <li>Total of {{ report_data.total_users }} users registered in the selected period</li>
+                    <li>{{ report_data.activity_rate }}% of users have logged in within the last 30 days</li>
+                    <li>{{ report_data.active_users }} active users out of {{ report_data.total_users }} total users</li>
+                    <li>User distribution: {{ report_data.type_breakdown.parent }} parents, {{ report_data.type_breakdown.teacher }} teachers, {{ report_data.type_breakdown.administrator }} administrators</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="chart-section">
+            <h4 class="mb-3">
+                <i class="fas fa-chart-pie me-2"></i>
+                Visual Analytics
+            </h4>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5>Users by Type</h5>
+                        <img src="data:image/png;base64,{{ type_chart }}" alt="Type Chart" class="chart-image">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5>Monthly User Registrations</h5>
+                        <img src="data:image/png;base64,{{ registration_chart }}" alt="Registration Chart" class="chart-image">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Type Breakdown -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-user-friends me-2"></i>
+                User Type Distribution
+            </h4>
+            
+            <div class="row">
+                {% for user_type, count in report_data.type_breakdown.items() %}
+                <div class="col-md-4 mb-3">
+                    <div class="summary-card">
+                        <span class="summary-number">{{ count }}</span>
+                        <div class="summary-label">{{ user_type.title() }}s</div>
+                        <div class="mt-2 small text-muted">
+                            {{ (count / report_data.total_users * 100)|round(1) }}% of total users
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-download me-2"></i>
+                Export Report
+            </h4>
+            
+            <div class="export-buttons">
+                <a href="{{ url_for('admin.export_report', report_type='users', format='csv') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-csv"></i>
+                    Export to CSV
+                </a>
+                <a href="{{ url_for('admin.export_report', report_type='users', format='xlsx') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-excel"></i>
+                    Export to Excel
+                </a>
+                <a href="{{ url_for('admin.export_report', report_type='users', format='pdf') }}{{ '?' + request.query_string.decode() if request.query_string }}" class="btn-export">
+                    <i class="fas fa-file-pdf"></i>
+                    Export to PDF
+                </a>
+            </div>
+        </section>
+
+        <!-- Detailed Data -->
+        <section class="report-section">
+            <h4 class="mb-3">
+                <i class="fas fa-table me-2"></i>
+                Detailed User Data
+            </h4>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th>Last Login</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in report_data.users_list[:20] %}
+                        <tr>
+                            <td><strong>#{{ user.id }}</strong></td>
+                            <td>{{ user.get_full_name() }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="role-badge role-{{ user.user_type }}">
+                                    {{ user.user_type.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ 'active' if user.is_active else 'inactive' }}">
+                                    {{ 'Active' if user.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ user.last_login.strftime('%Y-%m-%d') if user.last_login else 'Never' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if report_data.users_list|length > 20 %}
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Showing first 20 users. Export the full report to see all {{ report_data.total_users }} users.
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add loading state to export buttons
+        document.querySelectorAll('.btn-export').forEach(button => {
+            button.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Exporting...';
+                this.style.pointerEvents = 'none';
+                
+                // Re-enable after 3 seconds
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .conversations-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .conversations-header {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex-grow: 1;
+            margin-right: 1rem;
+        }
+
+        .search-box input {
+            padding-left: 2.5rem;
+            border-radius: 25px;
+            border: 1px solid #d1d5db;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .conversation-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .conversation-item:hover {
+            background: #f8fafc;
+            color: inherit;
+        }
+
+        .conversation-item.unread {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .conversation-content {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .conversation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .user-role {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .user-role.teacher {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .user-role.administrator {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .last-message {
+            color: #6b7280;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
+        }
+
+        .conversation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .unread-badge {
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .btn-new-chat {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-new-chat:hover {
+            background: #3730a3;
+            color: white;
+        }
+
+        .new-chat-modal .modal-content {
+            border-radius: var(--border-radius);
+        }
+
+        .user-search-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .user-search-item:hover {
+            background: #f8fafc;
+        }
+
+        .user-search-item .avatar {
+            width: 40px;
+            height: 40px;
+            margin-right: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .conversations-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .conversation-item {
+                padding: 1rem;
+            }
+            
+            .avatar {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include appropriate navbar based on user type -->
+    {% if current_user.user_type == 'parent' %}
+        {% include 'parent/navbar.html' %}
+    {% elif current_user.user_type == 'teacher' %}
+        {% include 'teacher/navbar.html' %}
+    {% elif current_user.user_type == 'administrator' %}
+        {% include 'admin/navbar.html' %}
+    {% endif %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-comments me-3"></i>
+                        Messages
+                    </h1>
+                    <p class="page-subtitle">Communicate with teachers, parents, and administrators</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button class="btn btn-new-chat" data-bs-toggle="modal" data-bs-target="#newChatModal">
+                        <i class="fas fa-plus me-2"></i>
+                        New Conversation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="conversations-container">
+                    <div class="conversations-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" placeholder="Search conversations..." id="searchInput">
+                        </div>
+                        <span class="badge bg-primary">{{ conversations|length }} conversations</span>
+                    </div>
+
+                    <div class="conversations-list">
+                        {% if conversations %}
+                            {% for conversation in conversations %}
+                                {% set other_user = conversation.get_other_user(current_user.id) %}
+                                {% set unread_count = conversation.get_unread_count(current_user.id) %}
+                                {% set last_message = conversation.messages|last %}
+                                
+                                <a href="{{ url_for('chat.conversation_detail', conversation_id=conversation.id) }}" 
+                                   class="conversation-item {{ 'unread' if unread_count > 0 }}">
+                                    <div class="avatar">
+                                        {% if other_user.image %}
+                                            <img src="{{ other_user.image }}" alt="{{ other_user.get_full_name() }}" class="w-100 h-100 rounded-circle object-fit-cover">
+                                        {% else %}
+                                            {{ other_user.first_name[0] }}{{ other_user.last_name[0] }}
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="conversation-content">
+                                        <div class="conversation-header">
+                                            <div class="d-flex align-items-center">
+                                                <span class="user-name">{{ other_user.get_full_name() }}</span>
+                                                <span class="user-role {{ other_user.user_type }} ms-2">{{ other_user.user_type }}</span>
+                                            </div>
+                                            {% if unread_count > 0 %}
+                                                <span class="unread-badge">{{ unread_count }}</span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {% if last_message %}
+                                            <div class="last-message">
+                                                {% if last_message.attachment %}
+                                                    <i class="fas fa-paperclip me-1"></i>
+                                                    {{ last_message.attachment.original_filename }}
+                                                {% else %}
+                                                    {{ last_message.message_text }}
+                                                {% endif %}
+                                            </div>
+                                            <div class="conversation-meta">
+                                                <span>{{ last_message.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                                                {% if last_message.sender_id == current_user.id %}
+                                                    <span>
+                                                        <i class="fas fa-check{{ '-double' if last_message.is_read else '' }} me-1"></i>
+                                                        You
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        {% else %}
+                                            <div class="last-message">No messages yet</div>
+                                            <div class="conversation-meta">
+                                                <span>{{ conversation.created_at.strftime('%b %d, %Y') }}</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-comments"></i>
+                                <h4>No conversations yet</h4>
+                                <p>Start a conversation with a teacher, parent, or administrator to begin messaging.</p>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Start Your First Conversation
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Chat Modal -->
+    <div class="modal fade new-chat-modal" id="newChatModal" tabindex="-1" aria-labelledby="newChatModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newChatModalLabel">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Start New Conversation
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST" action="{{ url_for('chat.start_conversation') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Search for a user to chat with:</label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control" placeholder="Type name or email..." id="userSearch">
+                            </div>
+                        </div>
+                        
+                        <div id="searchResults" class="border rounded" style="max-height: 300px; overflow-y: auto; display: none;">
+                            <!-- Search results will be populated here -->
+                        </div>
+                        
+                        <input type="hidden" name="user_id" id="selectedUserId">
+                        
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="startChatBtn" disabled>
+                                <i class="fas fa-comments me-2"></i>
+                                Start Conversation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userSearch = document.getElementById('userSearch');
+            const searchResults = document.getElementById('searchResults');
+            const selectedUserId = document.getElementById('selectedUserId');
+            const startChatBtn = document.getElementById('startChatBtn');
+            const conversationSearch = document.getElementById('searchInput');
+            
+            let searchTimeout;
+
+            // User search functionality
+            userSearch.addEventListener('input', function() {
+                const query = this.value.trim();
+                
+                clearTimeout(searchTimeout);
+                
+                if (query.length < 2) {
+                    searchResults.style.display = 'none';
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    fetch(`{{ url_for('chat.search_users') }}?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(users => {
+                            displaySearchResults(users);
+                        })
+                        .catch(error => {
+                            console.error('Search error:', error);
+                        });
+                }, 300);
+            });
+
+            function displaySearchResults(users) {
+                if (users.length === 0) {
+                    searchResults.innerHTML = '<div class="p-3 text-muted text-center">No users found</div>';
+                    searchResults.style.display = 'block';
+                    return;
+                }
+
+                const resultsHTML = users.map(user => `
+                    <div class="user-search-item" data-user-id="${user.id}" data-user-name="${user.name}">
+                        <div class="avatar">
+                            ${user.image ? `<img src="${user.image}" alt="${user.name}" class="w-100 h-100 rounded-circle object-fit-cover">` : user.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                        <div>
+                            <div class="fw-semibold">${user.name}</div>
+                            <div class="small text-muted">${user.email}</div>
+                            <span class="user-role ${user.user_type}">${user.user_type}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                searchResults.innerHTML = resultsHTML;
+                searchResults.style.display = 'block';
+
+                // Add click handlers
+                searchResults.querySelectorAll('.user-search-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const userId = this.dataset.userId;
+                        const userName = this.dataset.userName;
+                        
+                        selectedUserId.value = userId;
+                        userSearch.value = userName;
+                        searchResults.style.display = 'none';
+                        startChatBtn.disabled = false;
+                        
+                        // Highlight selected item
+                        searchResults.querySelectorAll('.user-search-item').forEach(i => i.classList.remove('bg-primary', 'text-white'));
+                        this.classList.add('bg-primary', 'text-white');
+                    });
+                });
+            }
+
+            // Conversation search functionality
+            conversationSearch.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                const conversations = document.querySelectorAll('.conversation-item');
+                
+                conversations.forEach(conversation => {
+                    const userName = conversation.querySelector('.user-name').textContent.toLowerCase();
+                    const lastMessage = conversation.querySelector('.last-message');
+                    const messageText = lastMessage ? lastMessage.textContent.toLowerCase() : '';
+                    
+                    if (userName.includes(query) || messageText.includes(query)) {
+                        conversation.style.display = 'flex';
+                    } else {
+                        conversation.style.display = 'none';
+                    }
+                });
+            });
+
+            // Reset modal when closed
+            document.getElementById('newChatModal').addEventListener('hidden.bs.modal', function() {
+                userSearch.value = '';
+                searchResults.style.display = 'none';
+                selectedUserId.value = '';
+                startChatBtn.disabled = true;
+            });
+
+            // Auto-dismiss alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
