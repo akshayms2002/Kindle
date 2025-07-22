@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash
 from flask_login import login_required, current_user
-from models import db, Child, Complaint, Announcement, Enquiry
+from models import ActivityLog, Assessment, db, Child, Complaint, Announcement, Activity, SkillDomain
 from datetime import datetime, timedelta
+import os
 
 parent_bp = Blueprint('parent', __name__)
 
@@ -25,13 +26,14 @@ def dashboard():
 @parent_bp.route('/children')
 @login_required
 def children():
-    """View all children"""
+    """View all children with their assessments and activities"""
     if current_user.user_type != 'parent':
         flash('Access denied', 'error')
         return redirect(url_for('main.index'))
-    
+
     children = Child.query.filter_by(guardian_id=current_user.id).all()
     return render_template('parent/children.html', children=children)
+
 
 @parent_bp.route('/complaints')
 @login_required
@@ -267,7 +269,99 @@ def api_children():
         return jsonify({'error': 'Access denied'}), 403
     
     children = Child.query.filter_by(guardian_id=current_user.id).all()
-    return jsonify([child.to_dict() for child in children])
+    
+    children_data = []
+    for child in children:
+        # Get child's basic info
+        child_dict = child.to_dict()
+        
+        # Fix image path - ensure it's accessible via static route
+        if child_dict.get('image'):
+            # Check if image file exists
+            image_path = os.path.join('static', 'uploads', child_dict['image'])
+            if os.path.exists(image_path):
+                child_dict['image_url'] = f"/static/uploads/{child_dict['image']}"
+            else:
+                child_dict['image_url'] = None
+        else:
+            child_dict['image_url'] = None
+        
+        # Get assessments for this child
+        assessments = Assessment.query.filter_by(child_id=child.id).order_by(Assessment.created_at.desc()).all()
+        child_dict['assessments'] = [assessment.to_dict() for assessment in assessments]
+        
+        # Get recent activities (general activities, not child-specific since ActivityLog doesn't have child_id)
+        recent_activity_logs = db.session.query(ActivityLog, Activity, SkillDomain).join(
+            Activity, ActivityLog.activity_id == Activity.id
+        ).join(
+            SkillDomain, Activity.skill_domain_id == SkillDomain.id
+        ).filter(
+            ActivityLog.assessment_status == 'recorded'  # Only activities that have been assessed
+        ).order_by(ActivityLog.timestamp.desc()).limit(5).all()
+        
+        # Format activities data
+        activities_data = []
+        for activity_log, activity, skill_domain in recent_activity_logs:
+            activities_data.append({
+                'id': activity.id,
+                'activity_name': activity.activity_name,
+                'skill_domain': skill_domain.name,
+                'timestamp': activity_log.timestamp.isoformat(),
+                'assessment_status': activity_log.assessment_status,
+                'teacher_id': activity_log.teacher_id
+            })
+        
+        child_dict['activities'] = activities_data
+        
+        # Calculate assessment statistics
+        if assessments:
+            total_assessments = len(assessments)
+            completed_assessments = [a for a in assessments if a.status == 'completed']
+            
+            if completed_assessments:
+                # Calculate average scores
+                overall_scores = [float(a.overall_score) for a in completed_assessments if a.overall_score]
+                cognitive_scores = [float(a.cognitive_score) for a in completed_assessments if a.cognitive_score]
+                language_scores = [float(a.language_score) for a in completed_assessments if a.language_score]
+                motor_scores = [float(a.motor_score) for a in completed_assessments if a.motor_score]
+                social_scores = [float(a.social_emotional_score) for a in completed_assessments if a.social_emotional_score]
+                
+                child_dict['assessment_stats'] = {
+                    'total_assessments': total_assessments,
+                    'completed_assessments': len(completed_assessments),
+                    'average_overall': round(sum(overall_scores) / len(overall_scores), 1) if overall_scores else 0,
+                    'average_cognitive': round(sum(cognitive_scores) / len(cognitive_scores), 1) if cognitive_scores else 0,
+                    'average_language': round(sum(language_scores) / len(language_scores), 1) if language_scores else 0,
+                    'average_motor': round(sum(motor_scores) / len(motor_scores), 1) if motor_scores else 0,
+                    'average_social': round(sum(social_scores) / len(social_scores), 1) if social_scores else 0,
+                    'recent_assessments': len([a for a in assessments if a.created_at >= datetime.utcnow() - timedelta(days=30)])
+                }
+            else:
+                child_dict['assessment_stats'] = {
+                    'total_assessments': total_assessments,
+                    'completed_assessments': 0,
+                    'average_overall': 0,
+                    'average_cognitive': 0,
+                    'average_language': 0,
+                    'average_motor': 0,
+                    'average_social': 0,
+                    'recent_assessments': 0
+                }
+        else:
+            child_dict['assessment_stats'] = {
+                'total_assessments': 0,
+                'completed_assessments': 0,
+                'average_overall': 0,
+                'average_cognitive': 0,
+                'average_language': 0,
+                'average_motor': 0,
+                'average_social': 0,
+                'recent_assessments': 0
+            }
+        
+        children_data.append(child_dict)
+    
+    return jsonify(children_data)
 
 @parent_bp.route('/api/complaints')
 @login_required

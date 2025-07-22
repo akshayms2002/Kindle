@@ -619,22 +619,12 @@
                 <h4 class="card-title">Teacher Communication</h4>
                 <p class="card-description">
                     Connect with teachers, schedule meetings, view chat history, and stay updated on your child's progress.
+
                 </p>
                 <div class="mb-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="me-2">
-                            <span class="badge bg-success">Online</span>
-                        </div>
-                        <span>Ms. Sarah Johnson - Math Teacher</span>
-                    </div>
-                    <div class="d-flex align-items-center mb-2">
-                        <div class="me-2">
-                            <span class="badge bg-secondary">Offline</span>
-                        </div>
-                        <span>Mr. David Wilson - Science Teacher</span>
-                    </div>
+                    
                 </div>
-                <a href="#" class="card-action">
+                <a href="{{ url_for('chat.conversations') }}" class="card-action">
                     <i class="fas fa-comments"></i>
                     Start Chat
                 </a>
@@ -645,7 +635,7 @@
                 <div class="card-icon announcement">
                     <i class="fas fa-bullhorn"></i>
                 </div>
-                <h4 class="card-title">School Announcements</h4>
+                <h4 class="card-title">Announcements</h4>
                 <p class="card-description">
                     Stay informed with school-wide notifications, class updates, important dates, and newsletter access.
                 </p>
@@ -704,51 +694,15 @@
 
         <!-- Enquiry Section -->
         <section class="enquiry-section">
-            <h3 class="mb-4">Need Help? Contact Us</h3>
+            <h3 class="mb-4">Need Help?</h3>
             
             <div class="enquiry-tabs">
-                <button class="enquiry-tab active" onclick="showTab('contact')">Contact Form</button>
                 <button class="enquiry-tab" onclick="showTab('faq')">FAQ</button>
                 <button class="enquiry-tab" onclick="showTab('support')">Support Info</button>
             </div>
 
             <!-- Contact Form Tab -->
             <div id="contact-tab" class="tab-content">
-                <form class="enquiry-form" method="POST" action="#">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Subject</label>
-                                <select class="form-control" name="subject" required>
-                                    <option value="">Select a subject</option>
-                                    <option value="academic">Academic Inquiry</option>
-                                    <option value="attendance">Attendance Issue</option>
-                                    <option value="behavior">Behavioral Concern</option>
-                                    <option value="facilities">Facilities</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Priority</label>
-                                <select class="form-control" name="priority" required>
-                                    <option value="low">Low</option>
-                                    <option value="medium" selected>Medium</option>
-                                    <option value="high">High</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Message</label>
-                        <textarea class="form-control" name="message" rows="4" placeholder="Please describe your inquiry in detail..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn-submit">
-                        <i class="fas fa-paper-plane me-2"></i>
-                        Send Message
-                    </button>
-                </form>
             </div>
 
             <!-- FAQ Tab -->
@@ -842,7 +796,7 @@
                 <div class="col-lg-4 footer-section">
                     <h5 class="footer-title">
                         <i class="fas fa-graduation-cap me-2"></i>
-                        School Management System
+                        Kindle
                     </h5>
                     <p class="text-muted">Connecting parents, teachers, and administrators for better education outcomes and stronger school communities.</p>
                     <div class="social-links">

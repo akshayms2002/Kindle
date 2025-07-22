@@ -111,13 +111,16 @@ class Child(db.Model):
 			'age_months': self.get_age_in_months(),
 			'age_years': self.get_age_in_years(),
 			'gender': self.gender,
-			'image':self.image,
+			'image': self.image,
+			'category': self.category,
 			'guardian_id': self.guardian_id,
+			'guardian_email': self.guardian_email,
 			'is_multiple_birth': self.is_multiple_birth,
 			'birth_order': self.birth_order,
 			'notes': self.notes,
 			'created_at': self.created_at.isoformat()
 		}
+
 
 class Complaint(db.Model):
 	__tablename__ = 'complaints'
@@ -217,11 +220,11 @@ class Assessment(db.Model):
 	language_score = db.Column(db.Float, nullable=True)
 	motor_score = db.Column(db.Float, nullable=True)
 	social_emotional_score = db.Column(db.Float, nullable=True)
-	participation_score = db.Column(db.Float, nullable=True)
+	
 	
 	# Observations and recommendations
 	observations = db.Column(db.Text, nullable=True)
-	recommendations = db.Column(db.Text, nullable=True)
+	
 	
 	# Status and metadata
 	status = db.Column(db.Enum('draft', 'completed', 'reviewed'), default='draft')
@@ -229,10 +232,7 @@ class Assessment(db.Model):
 	completed_at = db.Column(db.DateTime, nullable=True)
 	
 	# ML-derived insights
-	performance_group = db.Column(db.String(50), nullable=True)  # 'good', 'medium', 'bad'
-	is_at_risk = db.Column(db.Boolean, default=False)
-	risk_score = db.Column(db.Integer, nullable=True)  # 0-100
-	weakest_skill = db.Column(db.String(50), nullable=True)
+	
 	
 	def to_dict(self):
 		return {
@@ -248,16 +248,12 @@ class Assessment(db.Model):
 			'motor_score': self.motor_score,
 			'social_emotional_score': self.social_emotional_score,
 			'observations': self.observations,
-			'recommendations': self.recommendations,
 			'status': self.status,
 			'created_at': self.created_at.isoformat(),
 			'completed_at': self.completed_at.isoformat() if self.completed_at else None,
 			'child_name': self.child.get_full_name() if self.child else None,
 			'assessor_name': self.assessor.get_full_name() if self.assessor else None,
-			'performance_group': self.performance_group,
-			'is_at_risk': self.is_at_risk,
-			'risk_score': self.risk_score,
-			'weakest_skill': self.weakest_skill
+		
 		}
 
 class ChildAnalyticsResult(db.Model):

@@ -646,11 +646,6 @@
                                     <button class="btn btn-view btn-sm" onclick="viewComplaint({{ complaint.id }})">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    {% if complaint.status == 'pending' %}
-                                    <button class="btn btn-edit btn-sm" onclick="editComplaint({{ complaint.id }})">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    {% endif %}
                                 </div>
                             </td>
                         </tr>
@@ -1033,11 +1028,7 @@
             }, 1000);
         }
 
-        function editComplaint(complaintId) {
-            // Redirect to edit page or open edit modal
-            window.location.href = `/parent/complaints/${complaintId}/edit`;
-        }
-
+       
         // Auto-dismiss alerts
         setTimeout(() => {
             document.querySelectorAll('.alert').forEach(alert => {

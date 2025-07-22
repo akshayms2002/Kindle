@@ -162,7 +162,7 @@
         .overview-icon.users { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .overview-icon.children { background: linear-gradient(135deg, #10b981, #059669); }
         .overview-icon.complaints { background: linear-gradient(135deg, #ef4444, #dc2626); }
-        .overview-icon.enquiries { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        
         .overview-icon.announcements { background: linear-gradient(135deg, #06b6d4, #0891b2); }
 
         .overview-number {
@@ -239,7 +239,7 @@
         .card-icon.user-management { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .card-icon.announcements { background: linear-gradient(135deg, #f59e0b, #d97706); }
         .card-icon.complaints { background: linear-gradient(135deg, #ef4444, #dc2626); }
-        .card-icon.enquiries { background: linear-gradient(135deg, #10b981, #059669); }
+        
         .card-icon.reports { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
         .card-icon.chat { background: linear-gradient(135deg, #06b6d4, #0891b2); }
 
@@ -523,13 +523,7 @@
                             <span class="hero-stat-number">{{ stats.pending_complaints }}</span>
                             <div class="hero-stat-label">Pending Complaints</div>
                         </div>
-                        <div class="hero-stat-card">
-                            <div class="hero-stat-icon">
-                                <i class="fas fa-question-circle"></i>
-                            </div>
-                            <span class="hero-stat-number">{{ stats.pending_enquiries }}</span>
-                            <div class="hero-stat-label">Pending Enquiries</div>
-                        </div>
+                        
                     </div>
                 </div>
                 <div class="col-lg-4 text-center">
@@ -583,17 +577,7 @@
                     </div>
                 </div>
                 
-                <div class="overview-card">
-                    <div class="overview-icon enquiries">
-                        <i class="fas fa-question-circle"></i>
-                    </div>
-                    <div class="overview-number">{{ stats.responded_enquiries }}</div>
-                    <div class="overview-label">Responded Enquiries</div>
-                    <div class="overview-trend trend-up">
-                        <i class="fas fa-arrow-up me-1"></i>
-                        +10% this month
-                    </div>
-                </div>
+               
                 
                 <div class="overview-card">
                     <div class="overview-icon announcements">
@@ -704,37 +688,7 @@
                 </a>
             </div>
 
-            <!-- Enquiries Card -->
-            <div class="feature-card">
-                <div class="card-icon enquiries">
-                    <i class="fas fa-question-circle"></i>
-                </div>
-                <h4 class="card-title">Enquiries & Support</h4>
-                <p class="card-description">
-                    Handle parent and teacher enquiries. Provide support and maintain clear communication channels.
-                </p>
-                <div class="card-stats">
-                    <div class="card-stats-grid">
-                        <div class="card-stat-item">
-                            <span class="card-stat-number">{{ stats.pending_enquiries }}</span>
-                            <span class="card-stat-label">Pending</span>
-                        </div>
-                        <div class="card-stat-item">
-                            <span class="card-stat-number">{{ stats.responded_enquiries }}</span>
-                            <span class="card-stat-label">Responded</span>
-                        </div>
-                        <div class="card-stat-item">
-                            <span class="card-stat-number">{{ ((stats.responded_enquiries / (stats.pending_enquiries + stats.responded_enquiries)) * 100) | round(1) if (stats.pending_enquiries + stats.responded_enquiries) > 0 else 0 }}%</span>
-                            <span class="card-stat-label">Response Rate</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="{{ url_for('admin.enquiries') }}" class="card-action">
-                    <i class="fas fa-reply"></i>
-                    Handle Enquiries
-                </a>
-            </div>
-
+           
             <!-- Reports Card -->
             <div class="feature-card">
                 <div class="card-icon reports">
@@ -798,120 +752,6 @@
             </div>
         </section>
 
-        <!-- Recent Activity Section -->
-        <section class="recent-activity">
-            <h3 class="mb-4">Recent System Activity</h3>
-            
-            <div class="activity-tabs">
-                <button class="activity-tab active" onclick="showActivityTab('users')">User Activity</button>
-                <button class="activity-tab" onclick="showActivityTab('complaints')">Recent Complaints</button>
-                <button class="activity-tab" onclick="showActivityTab('system')">System Events</button>
-            </div>
-
-            <!-- User Activity Tab -->
-            <div id="users-tab" class="tab-content">
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #10b981;">
-                        <i class="fas fa-user-plus"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">New Parent Registration</div>
-                        <div class="activity-description">Sarah Johnson registered as a new parent</div>
-                    </div>
-                    <div class="activity-time">2 hours ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #3b82f6;">
-                        <i class="fas fa-user-edit"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">Teacher Profile Updated</div>
-                        <div class="activity-description">Michael Brown updated his profile information</div>
-                    </div>
-                    <div class="activity-time">4 hours ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #f59e0b;">
-                        <i class="fas fa-user-times"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">User Account Deactivated</div>
-                        <div class="activity-description">Inactive parent account was deactivated</div>
-                    </div>
-                    <div class="activity-time">1 day ago</div>
-                </div>
-            </div>
-
-            <!-- Complaints Tab -->
-            <div id="complaints-tab" class="tab-content" style="display: none;">
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #ef4444;">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">New Urgent Complaint</div>
-                        <div class="activity-description">Complaint about facility maintenance submitted</div>
-                    </div>
-                    <div class="activity-time">1 hour ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #10b981;">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">Complaint Resolved</div>
-                        <div class="activity-description">Food service complaint was successfully resolved</div>
-                    </div>
-                    <div class="activity-time">3 hours ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #f59e0b;">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">Complaint Under Review</div>
-                        <div class="activity-description">Transportation complaint is being investigated</div>
-                    </div>
-                    <div class="activity-time">6 hours ago</div>
-                </div>
-            </div>
-
-            <!-- System Events Tab -->
-            <div id="system-tab" class="tab-content" style="display: none;">
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #8b5cf6;">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">System Backup Completed</div>
-                        <div class="activity-description">Daily database backup completed successfully</div>
-                    </div>
-                    <div class="activity-time">12 hours ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #06b6d4;">
-                        <i class="fas fa-sync-alt"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">System Update</div>
-                        <div class="activity-description">Security patches applied to the system</div>
-                    </div>
-                    <div class="activity-time">2 days ago</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon" style="background: #10b981;">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="activity-content">
-                        <div class="activity-title">Security Scan Completed</div>
-                        <div class="activity-description">Weekly security scan found no vulnerabilities</div>
-                    </div>
-                    <div class="activity-time">3 days ago</div>
-                </div>
-            </div>
-        </section>
-    </div>
-
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
@@ -933,8 +773,7 @@
                 <div class="col-lg-2 footer-section">
                     <h6 class="footer-title">Management</h6>
                     <a href="{{ url_for('admin.users') }}" class="footer-link">User Management</a>
-                    <a href="{{ url_for('admin.complaints') }}" class="footer-link">Complaints</a>
-                    <a href="{{ url_for('admin.enquiries') }}" class="footer-link">Enquiries</a>
+                    <a href="{{ url_for('admin.complaints') }}" class="footer-link">Complaints</a>              
                     <a href="{{ url_for('admin.announcements') }}" class="footer-link">Announcements</a>
                 </div>
                 

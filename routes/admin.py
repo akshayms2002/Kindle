@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, send_file, make_response
 from flask_login import login_required, current_user
 from datetime import datetime, timedelta
-from models import db, User, Child, Complaint, Enquiry, Announcement, Assessment, Conversation, ChatMessage, Attachment
+from models import db, User, Child, Complaint, Announcement, Assessment, Conversation, ChatMessage, Attachment
 from utils.reports import report_generator
-import io
+import os
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -22,8 +22,6 @@ def dashboard():
         'total_children': Child.query.count(),
         'pending_complaints': Complaint.query.filter_by(status='pending').count(),
         'resolved_complaints': Complaint.query.filter_by(status='resolved').count(),
-        'pending_enquiries': Enquiry.query.filter_by(status='pending').count(),
-        'responded_enquiries': Enquiry.query.filter_by(status='responded').count(),
         'active_announcements': Announcement.query.filter_by(is_active=True).count()
     }
     
@@ -168,36 +166,7 @@ def check_user_dependencies(user_id):
             ]
         }
     
-    # Check for enquiries
-    enquiries = Enquiry.query.filter_by(sender_id=user.id).all()
-    if enquiries:
-        dependencies['dependencies']['enquiries'] = {
-            'count': len(enquiries),
-            'items': [
-                {
-                    'id': enquiry.id,
-                    'message': enquiry.message[:100] + '...' if len(enquiry.message) > 100 else enquiry.message,
-                    'status': enquiry.status,
-                    'created_at': enquiry.enquiry_date.strftime('%Y-%m-%d')
-                } for enquiry in enquiries[:5]  # Show only first 5
-            ]
-        }
-    
-    # Check for enquiry responses (if teacher/admin)
-    if user.user_type in ['teacher', 'administrator']:
-        responded_enquiries = Enquiry.query.filter_by(responded_by=user.id).all()
-        if responded_enquiries:
-            dependencies['dependencies']['enquiry_responses'] = {
-                'count': len(responded_enquiries),
-                'items': [
-                    {
-                        'id': enquiry.id,
-                        'original_message': enquiry.message[:50] + '...' if len(enquiry.message) > 50 else enquiry.message,
-                        'response': enquiry.response[:100] + '...' if enquiry.response and len(enquiry.response) > 100 else enquiry.response,
-                        'responded_date': enquiry.responded_date.strftime('%Y-%m-%d') if enquiry.responded_date else None
-                    } for enquiry in responded_enquiries[:5]  # Show only first 5
-                ]
-            }
+   
     
     # Check for chat conversations
     conversations = Conversation.query.filter(
@@ -300,13 +269,7 @@ def delete_user(user_id):
         
         # 5. Delete announcements
         Announcement.query.filter_by(sender_id=user.id).delete()
-        
-        # 6. Update enquiries to remove foreign key references
-        # Set responded_by to NULL for enquiries this user responded to
-        Enquiry.query.filter_by(responded_by=user.id).update({'responded_by': None})
-        
-        # Delete enquiries sent by this user
-        Enquiry.query.filter_by(sender_id=user.id).delete()
+       
         
         # 7. Finally, delete the user
         db.session.delete(user)
@@ -408,78 +371,6 @@ def update_complaint_status(complaint_id):
     
     return jsonify({'error': 'Invalid status'}), 400
 
-@admin_bp.route('/enquiries')
-@login_required
-def enquiries():
-    """Manage all enquiries with filtering"""
-    if current_user.user_type != 'administrator':
-        flash('Access denied', 'error')
-        return redirect(url_for('main.index'))
-    
-    # Get filter parameters
-    status_filter = request.args.get('status')
-    priority_filter = request.args.get('priority')
-    category_filter = request.args.get('category')
-    from_date = request.args.get('from_date')
-    to_date = request.args.get('to_date')
-    search = request.args.get('search')
-    
-    # Base query
-    query = Enquiry.query
-    
-    # Apply filters
-    if status_filter:
-        query = query.filter(Enquiry.status == status_filter)
-    
-    if priority_filter:
-        query = query.filter(Enquiry.priority == priority_filter)
-    
-    if category_filter:
-        query = query.filter(Enquiry.category == category_filter)
-    
-    if from_date:
-        try:
-            from_date_obj = datetime.strptime(from_date, '%Y-%m-%d')
-            query = query.filter(Enquiry.enquiry_date >= from_date_obj)
-        except ValueError:
-            pass
-    
-    if to_date:
-        try:
-            to_date_obj = datetime.strptime(to_date, '%Y-%m-%d')
-            query = query.filter(Enquiry.enquiry_date <= to_date_obj)
-        except ValueError:
-            pass
-    
-    if search:
-        search_pattern = f"%{search}%"
-        query = query.filter(Enquiry.message.ilike(search_pattern))
-    
-    enquiries = query.order_by(Enquiry.enquiry_date.desc()).all()
-    return render_template('admin/enquiries.html', enquiries=enquiries)
-
-@admin_bp.route('/enquiries/<int:enquiry_id>/respond', methods=['POST'])
-@login_required
-def respond_enquiry(enquiry_id):
-    """Respond to an enquiry"""
-    if current_user.user_type != 'administrator':
-        return jsonify({'error': 'Access denied'}), 403
-    
-    enquiry = Enquiry.query.get_or_404(enquiry_id)
-    
-    enquiry.response = request.form.get('response')
-    enquiry.responded_by = current_user.id
-    enquiry.responded_date = datetime.utcnow()
-    enquiry.status = 'responded'
-    
-    # Check if should close after response
-    if request.form.get('close_after_response'):
-        enquiry.status = 'closed'
-    
-    db.session.commit()
-    
-    flash('Response sent successfully', 'success')
-    return redirect(url_for('admin.enquiries'))
 
 @admin_bp.route('/announcements')
 @login_required
@@ -985,8 +876,7 @@ def api_stats():
         'total_children': Child.query.count(),
         'pending_complaints': Complaint.query.filter_by(status='pending').count(),
         'resolved_complaints': Complaint.query.filter_by(status='resolved').count(),
-        'pending_enquiries': Enquiry.query.filter_by(status='pending').count(),
-        'responded_enquiries': Enquiry.query.filter_by(status='responded').count(),
+
         'active_announcements': Announcement.query.filter_by(is_active=True).count()
     }
     

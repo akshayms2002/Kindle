@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flagged Children - Parent Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: var(--box-shadow);
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .navbar-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(99, 102, 241, 0.8)), 
+                        url('https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(79, 70, 229, 0.1);
+            backdrop-filter: blur(1px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .alert-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--danger-color), #f87171);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger-color), #f87171);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        /* Flagged Children Cards */
+        .flagged-list {
+            margin-bottom: 2rem;
+        }
+
+        .flagged-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid var(--danger-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flagged-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(239, 68, 68, 0.15);
+            border-left-color: #dc2626;
+        }
+
+        .child-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .child-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger-color), #f87171);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-right: 1rem;
+            position: relative;
+        }
+
+        .flag-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .child-info h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark-color);
+        }
+
+        .child-category {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .category-good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .category-medium {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .category-bad {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .category-unknown {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .alert-summary {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid var(--warning-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-text {
+            color: #d97706;
+            font-weight: 500;
+        }
+
+        .insights-section {
+            margin-top: 1rem;
+        }
+
+        .insights-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .insight-item {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .insight-item:hover {
+            background: #f1f5f9;
+            border-color: var(--primary-color);
+        }
+
+        .insight-domain {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-reason {
+            color: var(--dark-color);
+            margin-bottom: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .insight-scores {
+            background: white;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 4px;
+        }
+
+        .score-value {
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+
+        .insight-suggestion {
+            background: linear-gradient(135deg, #e0f2fe, #b3e5fc);
+            border: 1px solid var(--secondary-color);
+            border-radius: 6px;
+            padding: 0.75rem;
+        }
+
+        .suggestion-label {
+            font-weight: 600;
+            color: #0891b2;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .suggestion-text {
+            color: #0e7490;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--danger-color);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        /* Success State */
+        .success-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            border: 2px solid var(--success-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+            animation: checkmark 0.6s ease-in-out;
+        }
+
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .success-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #166534;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-text {
+            color: #15803d;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-section {
+            margin-bottom: 2rem;
+        }
+
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-link {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            padding: 0.25rem 0;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .flagged-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .main-content {
+                padding: 1.5rem;
+            }
+            
+            .flagged-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Navbar -->
+    {% include 'teacher/navbar.html' %}
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="alert-icon text-center">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <h1 class="hero-title">Flagged Children Alert</h1>
+                    <p class="hero-subtitle">Advanced anomaly detection system identifying children who may need additional attention and support based on assessment patterns.</p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img src="https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=400" 
+                         alt="Alert System" class="img-fluid rounded-circle" style="max-width: 250px; border: 4px solid rgba(255,255,255,0.3);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">{{ flagged_children|length }}</span>
+                <div class="stat-label">Flagged Children</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ flagged_children|selectattr('insights')|list|length }}</span>
+                <div class="stat-label">Detailed Insights</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">100%</span>
+                <div class="stat-label">Detection Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">24/7</span>
+                <div class="stat-label">Monitoring</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                Anomaly Detection Results
+            </h2>
+
+            {% if flagged_children %}
+                <div class="flagged-list">
+                    {% for entry in flagged_children %}
+                    <div class="flagged-card">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="child-header">
+                                    <div class="child-avatar">
+                                        <div class="flag-badge">
+                                            <i class="fas fa-flag"></i>
+                                        </div>
+                                        {{ entry.child.first_name[0] }}{{ entry.child.last_name[0] }}
+                                    </div>
+                                    <div class="child-info">
+                                        <h4>{{ entry.child.first_name }} {{ entry.child.last_name }}</h4>
+                                        <span class="child-category category-{{ 'good' if entry.child.category == 1 else 'medium' if entry.child.category == 2 else 'bad' if entry.child.category == 0 else 'unknown' }}">
+                                            {{ 'Good' if entry.child.category == 1 else 'Medium' if entry.child.category == 2 else 'Bad' if entry.child.category == 0 else 'Unknown' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="alert-summary">
+                                    <div class="alert-title">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Alert Summary
+                                    </div>
+                                    <div class="alert-text">{{ entry.summary }}</div>
+                                </div>
+
+                                {% if entry.insights %}
+                                <div class="insights-section">
+                                    <div class="insights-title">
+                                        <i class="fas fa-search"></i>
+                                        Detailed Analysis
+                                    </div>
+                                    
+                                    {% for insight in entry.insights %}
+                                    <div class="insight-item">
+                                        <div class="insight-domain">{{ insight.domain }}</div>
+                                        <div class="insight-reason">{{ insight.reason }}</div>
+                                        
+                                        {% if insight.score %}
+                                        <div class="insight-scores">
+                                            {% if insight.score is mapping %}
+                                                <div class="score-grid">
+                                                    {% for domain, score in insight.score.items() %}
+                                                    <div class="score-item">
+                                                        <span class="score-value">{{ score }}%</span>
+                                                        <div class="score-label">{{ domain }}</div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span><strong>Score:</strong> {{ insight.score }}%</span>
+                                                    <span><strong>Threshold:</strong> {{ insight.threshold }}%</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if insight.suggestion %}
+                                        <div class="insight-suggestion">
+                                            <div class="suggestion-label">Recommended Action:</div>
+                                            <div class="suggestion-text">{{ insight.suggestion }}</div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="success-state">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="success-title">All Clear!</h3>
+                    <p class="success-text">
+                        No children have been flagged by our anomaly detection system. All assessment patterns appear normal and within expected ranges. 
+                        Our monitoring system continues to analyze performance data to ensure early identification of any potential concerns.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 footer-section">
+                    <h5 class="footer-title">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        Parent Portal
+                    </h5>
+                    <p class="text-muted">Connecting parents, teachers, and administrators for better education outcomes and stronger school communities.</p>
+                    <div class="social-links">
+                        <a href="#facebook" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#twitter" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#instagram" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#linkedin" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Quick Links</h6>
+                    <a href="#dashboard" class="footer-link">Dashboard</a>
+                    <a href="#children" class="footer-link">My Children</a>
+                    <a href="#announcements" class="footer-link">Announcements</a>
+                    <a href="#complaints" class="footer-link">Complaints</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Support</h6>
+                    <a href="#help" class="footer-link">Help Center</a>
+                    <a href="#contact" class="footer-link">Contact Us</a>
+                    <a href="#status" class="footer-link">System Status</a>
+                    <a href="#report" class="footer-link">Report Issue</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Legal</h6>
+                    <a href="#privacy" class="footer-link">Privacy Policy</a>
+                    <a href="#terms" class="footer-link">Terms of Service</a>
+                    <a href="#cookies" class="footer-link">Cookie Policy</a>
+                    <a href="#data" class="footer-link">Data Protection</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Contact Info</h6>
+                    <div class="footer-link">
+                        <i class="fas fa-phone me-2"></i>
+                        (555) 123-4567
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-envelope me-2"></i>
+                        info@school.edu
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        123 Education Street
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 School Management System. All rights reserved. | Designed with ❤️ for education</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update unread message count
+        function updateUnreadCount() {
+            fetch('{{ url_for("chat.api_unread_count") }}')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.getElementById('unreadBadge');
+                    if (data.unread_count > 0) {
+                        badge.textContent = data.unread_count;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error fetching unread count:', error));
+        }
+
+        // Update unread count on page load and every 30 seconds
+        document.addEventListener('DOMContentLoaded', updateUnreadCount);
+        setInterval(updateUnreadCount, 30000);
+
+        // Animate cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '0';
+                    entry.target.style.transform = 'translateY(20px)';
+                    
+                    setTimeout(() => {
+                        entry.target.style.transition = 'all 0.6s ease';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, 100);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all flagged cards
+        document.querySelectorAll('.flagged-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Add click handlers for expandable insights
+        document.querySelectorAll('.insight-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.transform = this.style.transform === 'scale(1.02)' ? 'scale(1)' : 'scale(1.02)';
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

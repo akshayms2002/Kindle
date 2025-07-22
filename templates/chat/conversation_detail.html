@@ -496,76 +496,83 @@
 
                     <!-- Chat Messages -->
                     <div class="chat-messages" id="chatMessages">
-                        {% if messages %}
-                            {% for message in messages %}
-                                <div class="message {{ 'sent' if message.sender_id == current_user.id else 'received' }}" data-message-id="{{ message.id }}">
-                                    <div class="message-bubble">
-                                        {% if message.parent_message %}
-                                            <div class="reply-to">
-                                                <div class="reply-to-header">
-                                                    <i class="fas fa-reply me-1"></i>
-                                                    Replying to {{ message.parent_message.sender.get_full_name() }}
-                                                </div>
-                                                <div class="reply-to-text">
-                                                    {{ message.parent_message.message_text[:100] }}{% if message.parent_message.message_text|length > 100 %}...{% endif %}
-                                                </div>
-                                            </div>
-                                        {% endif %}
-                                        
-                                        {% if message.message_text %}
-                                            <p class="message-text">{{ message.message_text }}</p>
-                                        {% endif %}
-                                        
-                                        {% if message.attachment %}
-                                            <div class="message-attachment">
-                                                <a href="{{ url_for('chat.download_attachment', attachment_id=message.attachment.id) }}" 
-                                                   class="attachment-info" target="_blank">
-                                                    <div class="attachment-icon {{ message.attachment.file_type }}">
-                                                        {% if message.attachment.is_image() %}
-                                                            <i class="fas fa-image"></i>
-                                                        {% elif message.attachment.is_document() %}
-                                                            <i class="fas fa-file-alt"></i>
-                                                        {% elif message.attachment.is_video() %}
-                                                            <i class="fas fa-video"></i>
-                                                        {% elif message.attachment.is_audio() %}
-                                                            <i class="fas fa-music"></i>
-                                                        {% else %}
-                                                            <i class="fas fa-paperclip"></i>
-                                                        {% endif %}
-                                                    </div>
-                                                    <div class="attachment-details">
-                                                        <div class="attachment-name">{{ message.attachment.original_filename }}</div>
-                                                        <div class="attachment-size">{{ message.attachment.get_file_size_formatted() }}</div>
-                                                    </div>
-                                                    <i class="fas fa-download"></i>
-                                                </a>
-                                            </div>
-                                        {% endif %}
-                                        
-                                        <div class="message-actions">
-                                            <div class="message-time">
-                                                {{ message.created_at.strftime('%I:%M %p') }}
-                                                {% if message.sender_id == current_user.id %}
-                                                    <span class="message-status">
-                                                        <i class="fas fa-check{{ '-double' if message.is_read else '' }}"></i>
-                                                    </span>
-                                                {% endif %}
-                                            </div>
-                                            <button class="btn-reply" onclick="setReplyTarget({{ message.id }}, '{{ message.sender.get_full_name() }}', '{{ message.message_text|e if message.message_text else 'Attachment' }}')" title="Reply to this message">
-                                                <i class="fas fa-reply"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="text-center text-muted py-5">
-                                <i class="fas fa-comments fa-3x mb-3"></i>
-                                <h5>Start the conversation</h5>
-                                <p>Send a message to begin chatting with {{ other_user.get_full_name() }}</p>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ 'sent' if message.sender_id == current_user.id else 'received' }}" data-message-id="{{ message.id }}">
+                <div class="message-bubble">
+                    {% if message.parent_message %}
+                        <div class="reply-to">
+                            <div class="reply-to-header">
+                                <i class="fas fa-reply me-1"></i>
+                                Replying to {{ message.parent_message.sender.get_full_name() if message.parent_message.sender else 'Unknown' }}
                             </div>
-                        {% endif %}
+                            <div class="reply-to-text">
+                                {% if message.parent_message.message_text %}
+                                    {{ message.parent_message.message_text[:100] }}{% if message.parent_message.message_text|length > 100 %}...{% endif %}
+                                {% elif message.parent_message.attachment %}
+                                    <em>[Attachment]</em>
+                                {% else %}
+                                    <em>[No content]</em>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    {% if message.message_text %}
+                        <p class="message-text">{{ message.message_text }}</p>
+                    {% endif %}
+                    
+                    {% if message.attachment %}
+                        <div class="message-attachment">
+                            <a href="{{ url_for('chat.download_attachment', attachment_id=message.attachment.id) }}" 
+                               class="attachment-info" target="_blank">
+                                <div class="attachment-icon {{ message.attachment.file_type }}">
+                                    {% if message.attachment.is_image() %}
+                                        <i class="fas fa-image"></i>
+                                    {% elif message.attachment.is_document() %}
+                                        <i class="fas fa-file-alt"></i>
+                                    {% elif message.attachment.is_video() %}
+                                        <i class="fas fa-video"></i>
+                                    {% elif message.attachment.is_audio() %}
+                                        <i class="fas fa-music"></i>
+                                    {% else %}
+                                        <i class="fas fa-paperclip"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="attachment-details">
+                                    <div class="attachment-name">{{ message.attachment.original_filename }}</div>
+                                    <div class="attachment-size">{{ message.attachment.get_file_size_formatted() }}</div>
+                                </div>
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="message-actions">
+                        <div class="message-time">
+                            {{ message.created_at.strftime('%I:%M %p') }}
+                            {% if message.sender_id == current_user.id %}
+                                <span class="message-status">
+                                    <i class="fas fa-check{{ '-double' if message.is_read else '' }}"></i>
+                                </span>
+                            {% endif %}
+                        </div>
+                        <button class="btn-reply" onclick="setReplyTarget({{ message.id }}, '{{ message.sender.get_full_name() }}', '{{ message.message_text|e if message.message_text else 'Attachment' }}')" title="Reply to this message">
+                            <i class="fas fa-reply"></i>
+                        </button>
                     </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-comments fa-3x mb-3"></i>
+            <h5>Start the conversation</h5>
+            <p>Send a message to begin chatting with {{ other_user.get_full_name() }}</p>
+        </div>
+    {% endif %}
+</div>
+
 
                     <!-- Typing Indicator -->
                     <div class="typing-indicator" id="typingIndicator">

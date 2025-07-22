@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash
 from flask_login import login_required, current_user
 from datetime import datetime, timedelta
-from models import db, Assessment, Enquiry, Child, Announcement, Complaint, User, SkillDomain, Activity, ActivityLog
+from models import db, Assessment, Child, Announcement, Complaint, User, SkillDomain, Activity, ActivityLog
 from forms import ChildRegistrationForm
 from utils.file_upload import save_uploaded_file
 from utils.ml_integration import MLModelIntegration
@@ -1012,3 +1012,92 @@ def run_ml_classifier():
             'success': False,
             'error': f'Failed to run classifier: {str(e)}'
         }), 500
+@teacher_bp.route('/skill-gap-analysis', methods=['GET'])
+@login_required
+def skill_gap_analysis():
+    from models import Child, Assessment
+
+    children = Child.query.all()
+    gap_results = []
+
+    # Domain-specific support suggestions
+    domain_suggestions = {
+        'Cognitive': 'Use memory games, pattern puzzles, and logical activities.',
+        'Language': 'Introduce rhymes, storytelling, object-naming games.',
+        'Motor': 'Encourage fine motor skills with stacking, drawing, and bead threading.',
+        'Social-Emotional': 'Use circle time, cooperative play, and empathy games.'
+    }
+
+    for child in children:
+        assessments = Assessment.query.filter_by(child_id=child.id)\
+                                      .filter(Assessment.status == 'completed').all()
+
+        if not assessments:
+            continue
+
+        domain_totals = {
+            'Cognitive': [],
+            'Language': [],
+            'Motor': [],
+            'Social-Emotional': []
+        }
+
+        for a in assessments:
+            if a.cognitive_score is not None:
+                domain_totals['Cognitive'].append(a.cognitive_score)
+            if a.language_score is not None:
+                domain_totals['Language'].append(a.language_score)
+            if a.motor_score is not None:
+                domain_totals['Motor'].append(a.motor_score)
+            if a.social_emotional_score is not None:
+                domain_totals['Social-Emotional'].append(a.social_emotional_score)
+
+        # Compute average scores
+        avg_scores = {}
+        for domain, scores in domain_totals.items():
+            avg_scores[domain] = round(sum(scores) / len(scores), 2) if scores else None
+
+        valid_scores = {d: s for d, s in avg_scores.items() if s is not None}
+        if not valid_scores:
+            continue
+
+        weakest_domain = min(valid_scores, key=valid_scores.get)
+        weakest_score = valid_scores[weakest_domain]
+        suggestion = domain_suggestions.get(weakest_domain, "Consider targeted interventions.")
+
+        gap_results.append({
+            "child_id": child.id,
+            "name": f"{child.first_name} {child.last_name}",
+            "all_scores": avg_scores,
+            "weakest_domain": weakest_domain,
+            "weak_score": weakest_score,
+            "suggestion": suggestion
+        })
+
+    return render_template("teacher/skill_gap.html", gap_results=gap_results)
+
+
+    return render_template('teacher/skill_gap.html', gap_results=gap_results)
+@teacher_bp.route('/flagged-children', methods=['GET'])
+@login_required
+def flagged_children():
+    if current_user.user_type != 'teacher':
+        flash('Access denied', 'error')
+        return redirect(url_for('main.index'))
+
+    children = Child.query.all()
+
+    from utils.ml_models.run_anomaly import detect_anomalies
+    flagged_info = detect_anomalies(children)
+
+    flagged_list = []
+    for child in children:
+        if child.id in flagged_info:
+            flagged_list.append({
+                "child": child,
+                "summary": flagged_info[child.id]['summary'],
+                "overall_scores": flagged_info[child.id]['overall_scores'],
+                "insights": flagged_info[child.id]['insights']
+            })
+
+    return render_template('teacher/flagged_children.html', flagged_children=flagged_list)

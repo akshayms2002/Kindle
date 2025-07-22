@@ -341,7 +341,7 @@
                 <div class="col-lg-4 text-lg-end">
                     <button id="runClassifierBtn" class="btn-run-classifier">
                         <i class="fas fa-sync-alt me-2"></i>
-                        Run Classification
+                        get insights
                     </button>
                 </div>
             </div>
@@ -394,15 +394,38 @@
                     </p>
                 </div>
                 <!-- Flagged (Anomaly) Performance Card -->
-                    <div class="performance-card unknown" onclick="toggleChildrenList('flagged')">
+                    <div class="performance-card unknown">
+                            <div class="card-icon unknown">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <h4 class="card-title">Skill Gap Analysis</h4>
+                            <div class="card-count count-unknown">{{ skill_gap_results|length }}</div>
+                            <p class="card-description">
+                                Students identified as having skill gaps based on their assessment patterns. May need targeted support.
+                            </p>
+                            <div class="card-actions">
+                                <a href="{{ url_for('teacher.skill_gap_analysis') }}" class="btn btn-outline-primary btn-sm mt-2">
+                                    <i class="fas fa-search"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+
+
+                     <div class="performance-card unknown">
+
                         <div class="card-icon unknown">
                             <i class="fas fa-exclamation-circle"></i>
                         </div>
                         <h4 class="card-title">Flagged for Early Attention</h4>
                         <div class="card-count count-unknown">{{ category_counts.flagged }}</div>
                         <p class="card-description">
-                            Students identified as potential anomalies based on their assessment and participation patterns. May need special review.
+                            Students identified as potential anomalies based on developmental scores. May need special review.
                         </p>
+                        <div class="card-actions">
+                            <a href="{{ url_for('teacher.flagged_children') }}" class="btn btn-danger btn-sm mt-2">
+                                <i class="fas fa-eye"></i> View Flagged List
+                            </a>
+                        </div>
                     </div>
 
             </div>
@@ -640,6 +663,12 @@
             </div>
         </section>
     </div>
+<!-- <a href="{{ url_for('teacher.skill_gap_analysis') }}" class="btn btn-outline-primary mt-4">
+    <i class="fas fa-search"></i> Skill Gap Analysis
+</a>
+<a href="{{ url_for('teacher.flagged_children') }}" class="btn btn-danger mt-3">
+    🚨 View Flagged Children
+</a> -->
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">

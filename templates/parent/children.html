@@ -3,15 +3,1313 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Children</title>
+    <title>My Children - Parent Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: var(--box-shadow);
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .navbar-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(99, 102, 241, 0.8)), 
+                        url('https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(79, 70, 229, 0.1);
+            backdrop-filter: blur(1px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        /* Children Cards */
+        .children-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .child-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .child-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .child-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .child-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .child-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-right: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .child-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .child-avatar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .child-info h4 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark-color);
+        }
+
+        .child-info .child-details {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .progress-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .subject-progress {
+            margin-bottom: 1rem;
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subject-name {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .subject-score {
+            font-weight: 600;
+            color: var(--success-color);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), #34d399);
+            border-radius: 4px;
+            transition: width 1s ease-in-out;
+        }
+
+        .actions-section {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #3730a3;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .action-btn.secondary:hover {
+            background: #0891b2;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .action-btn.success:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Category Badges */
+        .category-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .category-excellent {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .category-good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .category-needs-support {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .category-not-assessed {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        /* Recent Activity */
+        .recent-activity {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .activity-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+            border: 1px solid #f3f4f6;
+        }
+
+        .activity-item:hover {
+            background: #f8fafc;
+            border-color: #e5e7eb;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .activity-icon.assessment { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .activity-icon.activity { background: linear-gradient(135deg, #10b981, #059669); }
+        .activity-icon.achievement { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        /* Modal Styles */
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .assessment-item {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .assessment-title {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .assessment-date {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .assessment-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .score-value {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-section {
+            margin-bottom: 2rem;
+        }
+
+        .footer-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-link {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            padding: 0.25rem 0;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        /* Loading States */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .children-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-section {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .child-card {
+                padding: 1.5rem;
+            }
+            
+            .child-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .child-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Children</h1>
-    <ul>
-        {% for child in children %}
-            <li>{{ child.name }} - {{ child.age }} years old</li>
-        {% endfor %}
-    </ul>
-    <a href="/parent">Back to Parent</a>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{{ url_for('parent.dashboard') }}">
+                <i class="fas fa-graduation-cap me-2"></i>
+                Parent Portal
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'parent.dashboard' }}" href="{{ url_for('parent.dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'parent.children' }}" href="{{ url_for('parent.children') }}">
+                            <i class="fas fa-child me-1"></i>My Children
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'parent.announcements' }}" href="{{ url_for('parent.announcements') }}">
+                            <i class="fas fa-bullhorn me-1"></i>Announcements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'parent.complaints' }}" href="{{ url_for('parent.complaints') }}">
+                            <i class="fas fa-comment-alt me-1"></i>Complaints
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint and 'chat' in request.endpoint }}" href="{{ url_for('chat.conversations') }}">
+                            <i class="fas fa-comments me-1"></i>Messages
+                            <span class="badge bg-danger ms-1" id="unreadBadge" style="display: none;">0</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar-circle me-2">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="d-none d-md-inline">{{ current_user.get_full_name() }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header">{{ current_user.get_full_name() }}</h6></li>
+                            <li><small class="dropdown-item-text text-muted">{{ current_user.email }}</small></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="hero-title">My Children</h1>
+                    <p class="hero-subtitle">Monitor your children's academic progress, assessments, and development activities all in one place.</p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img src="https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=400" 
+                         alt="Education" class="img-fluid rounded-circle" style="max-width: 250px; border: 4px solid rgba(255,255,255,0.3);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Children Cards -->
+        <section class="children-grid" id="children-container">
+            <!-- Loading State -->
+            <div id="children-loading" class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading children...</span>
+                </div>
+                <p class="mt-2 ms-3">Loading your children's information...</p>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="recent-activity">
+            <h3 class="activity-title">Recent Activity</h3>
+            <div id="recent-activities">
+                <!-- Dynamic activities will be loaded here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Child Profile Modal -->
+    <div class="modal fade" id="childProfileModal" tabindex="-1" aria-labelledby="childProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="childProfileModalLabel">
+                        <i class="fas fa-user me-2"></i>Child Profile
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="childProfileContent">
+                    <!-- Child profile content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment History Modal -->
+    <div class="modal fade" id="assessmentHistoryModal" tabindex="-1" aria-labelledby="assessmentHistoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="assessmentHistoryModalLabel">
+                        <i class="fas fa-chart-line me-2"></i>Assessment History
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="assessmentHistoryContent">
+                    <!-- Assessment history content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 footer-section">
+                    <h5 class="footer-title">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        Parent Portal
+                    </h5>
+                    <p class="text-muted">Connecting parents, teachers, and administrators for better education outcomes and stronger school communities.</p>
+                    <div class="social-links">
+                        <a href="#facebook" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#twitter" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#instagram" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#linkedin" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Quick Links</h6>
+                    <a href="#dashboard" class="footer-link">Dashboard</a>
+                    <a href="#children" class="footer-link">My Children</a>
+                    <a href="#announcements" class="footer-link">Announcements</a>
+                    <a href="#complaints" class="footer-link">Complaints</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Support</h6>
+                    <a href="#help" class="footer-link">Help Center</a>
+                    <a href="#contact" class="footer-link">Contact Us</a>
+                    <a href="#status" class="footer-link">System Status</a>
+                    <a href="#report" class="footer-link">Report Issue</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Legal</h6>
+                    <a href="#privacy" class="footer-link">Privacy Policy</a>
+                    <a href="#terms" class="footer-link">Terms of Service</a>
+                    <a href="#cookies" class="footer-link">Cookie Policy</a>
+                    <a href="#data" class="footer-link">Data Protection</a>
+                </div>
+                
+                <div class="col-lg-2 footer-section">
+                    <h6 class="footer-title">Contact Info</h6>
+                    <div class="footer-link">
+                        <i class="fas fa-phone me-2"></i>
+                        (555) 123-4567
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-envelope me-2"></i>
+                        info@school.edu
+                    </div>
+                    <div class="footer-link">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        123 Education Street
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 School Management System. All rights reserved. | Designed with ❤️ for education</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update unread message count
+        function updateUnreadCount() {
+            fetch('{{ url_for("chat.api_unread_count") }}')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.getElementById('unreadBadge');
+                    if (data.unread_count > 0) {
+                        badge.textContent = data.unread_count;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error fetching unread count:', error));
+        }
+
+        // Update unread count on page load and every 30 seconds
+        document.addEventListener('DOMContentLoaded', updateUnreadCount);
+        setInterval(updateUnreadCount, 30000);
+        
+        // Load children data when page loads
+        document.addEventListener('DOMContentLoaded', loadChildrenData);
+        
+        // Function to load children data
+        async function loadChildrenData() {
+            try {
+                const response = await fetch('/parent/api/children');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                displayChildren(data);
+                loadRecentActivities(data);
+                
+            } catch (error) {
+                console.error('Error loading children data:', error);
+                document.getElementById('children-loading').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Failed to load children data. Please refresh the page.
+                    </div>
+                `;
+            }
+        }
+        
+        // Function to display children cards
+        function displayChildren(children) {
+            const container = document.getElementById('children-container');
+            const loadingElement = document.getElementById('children-loading');
+            
+            if (children.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No children registered yet. Contact your teacher to register your children.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Remove loading element
+            loadingElement.remove();
+            
+            children.forEach(child => {
+                const childCard = createChildCard(child);
+                container.appendChild(childCard);
+            });
+        }
+        
+        // Function to create a child card
+        function createChildCard(child) {
+            const card = document.createElement('div');
+            card.className = 'child-card';
+            
+            // Get child initials
+            const initials = `${child.first_name.charAt(0)}${child.last_name.charAt(0)}`;
+            
+            // Determine category display
+            const categoryInfo = getCategoryInfo(child.category);
+            
+            // Get assessment stats
+            const stats = child.assessment_stats || {
+                total_assessments: 0,
+                completed_assessments: 0,
+                average_overall: 0,
+                average_cognitive: 0,
+                average_language: 0,
+                average_motor: 0,
+                average_social: 0,
+                recent_assessments: 0
+            };
+            
+            card.innerHTML = `
+                <div class="child-header">
+                    <div class="child-avatar">
+                        ${child.image_url ? 
+                            `<img src="${child.image_url}" alt="${child.first_name} ${child.last_name}" onerror="this.style.display='none'; this.parentNode.innerHTML='${initials}';">` :
+                            initials
+                        }
+                    </div>
+                    <div class="child-info">
+                        <h4>${child.first_name} ${child.last_name}</h4>
+                        <div class="child-details">
+                            <div><strong>Age:</strong> ${child.age_years} years (${child.age_months} months)</div>
+                            <div><strong>Gender:</strong> ${child.gender ? child.gender.charAt(0).toUpperCase() + child.gender.slice(1) : 'Not specified'}</div>
+                            <div><strong>Category:</strong> <span class="category-badge ${categoryInfo.class}">${categoryInfo.label}</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-value">${stats.total_assessments}</span>
+                        <div class="info-label">Total Assessments</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-value">${stats.average_overall}%</span>
+                        <div class="info-label">Avg Score</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-value">${child.activities ? child.activities.length : 0}</span>
+                        <div class="info-label">Activities</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-value">${stats.recent_assessments}</span>
+                        <div class="info-label">Recent</div>
+                    </div>
+                </div>
+                
+                <div class="progress-section">
+                    <h4 class="progress-title">Development Areas</h4>
+                    ${createProgressBars(stats)}
+                </div>
+                
+                <div class="actions-section">
+                    <button class="action-btn primary" onclick="viewChildProfile(${child.id})">
+                        <i class="fas fa-user"></i>
+                        View Profile
+                    </button>
+                    <button class="action-btn secondary" onclick="viewChildAssessments(${child.id})">
+                        <i class="fas fa-chart-line"></i>
+                        View Assessments
+                    </button>
+                    <button class="action-btn success" onclick="contactTeacher()">
+                        <i class="fas fa-envelope"></i>
+                        Contact Teacher
+                    </button>
+                </div>
+            `;
+            
+            // Store child data for modal use
+            card.dataset.childData = JSON.stringify(child);
+            
+            return card;
+        }
+        
+        // Function to get category information
+        function getCategoryInfo(category) {
+            switch(category) {
+                case 1:
+                    return { label: 'Good', class: 'category-excellent' };
+                case 2:
+                    return { label: 'Medium', class: 'category-good' };
+                case 0:
+                    return { label: 'Bad', class: 'category-needs-support' };
+                default:
+                    return { label: 'Unknown', class: 'category-not-assessed' };
+            }
+        }
+        
+        // Function to create progress bars
+        function createProgressBars(stats) {
+            const skillAreas = {
+                'Cognitive': stats.average_cognitive || 0,
+                'Language': stats.average_language || 0,
+                'Motor Skills': stats.average_motor || 0,
+                'Social-Emotional': stats.average_social || 0
+            };
+            
+            let html = '';
+            for (const [skill, score] of Object.entries(skillAreas)) {
+                html += `
+                    <div class="subject-progress">
+                        <div class="subject-header">
+                            <span class="subject-name">${skill}</span>
+                            <span class="subject-score">${score}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${score}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            return html;
+        }
+        
+        // Function to load recent activities
+        function loadRecentActivities(children) {
+            const activitiesContainer = document.getElementById('recent-activities');
+            
+            if (children.length === 0) {
+                activitiesContainer.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No recent activities to display.
+                    </div>
+                `;
+                return;
+            }
+            
+            // Collect all activities from all children
+            const allActivities = [];
+            
+            children.forEach(child => {
+                // Add assessment activities
+                if (child.assessments) {
+                    child.assessments.slice(0, 3).forEach(assessment => {
+                        allActivities.push({
+                            type: 'assessment',
+                            icon: 'fas fa-clipboard-check',
+                            text: `${child.first_name} completed ${assessment.title}`,
+                            time: formatTimeAgo(assessment.created_at),
+                            timestamp: new Date(assessment.created_at)
+                        });
+                    });
+                }
+                
+                // Add activity participation
+                if (child.activities) {
+                    child.activities.slice(0, 2).forEach(activity => {
+                        allActivities.push({
+                            type: 'activity',
+                            icon: 'fas fa-play-circle',
+                            text: `${child.first_name} participated in ${activity.activity_name}`,
+                            time: formatTimeAgo(activity.timestamp),
+                            timestamp: new Date(activity.timestamp)
+                        });
+                    });
+                }
+            });
+            
+            // Sort by timestamp (most recent first)
+            allActivities.sort((a, b) => b.timestamp - a.timestamp);
+            
+            // Take only the 5 most recent
+            const recentActivities = allActivities.slice(0, 5);
+            
+            if (recentActivities.length === 0) {
+                activitiesContainer.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No recent activities to display.
+                    </div>
+                `;
+                return;
+            }
+            
+            activitiesContainer.innerHTML = recentActivities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon ${activity.type}">
+                        <i class="${activity.icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">${activity.text}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Helper function to format time ago
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            if (diffInSeconds < 60) return 'Just now';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+            if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
+            
+            return date.toLocaleDateString();
+        }
+        
+        // Action functions
+        function viewChildProfile(childId) {
+            // Find child data
+            const childCards = document.querySelectorAll('.child-card');
+            let childData = null;
+            
+            childCards.forEach(card => {
+                const data = JSON.parse(card.dataset.childData);
+                if (data.id === childId) {
+                    childData = data;
+                }
+            });
+            
+            if (!childData) return;
+            
+            const categoryInfo = getCategoryInfo(childData.category);
+            
+            const modalContent = `
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="child-avatar mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                            ${childData.image_url ? 
+                                `<img src="${childData.image_url}" alt="${childData.first_name} ${childData.last_name}" onerror="this.style.display='none'; this.parentNode.innerHTML='${childData.first_name.charAt(0)}${childData.last_name.charAt(0)}';">` :
+                                `${childData.first_name.charAt(0)}${childData.last_name.charAt(0)}`
+                            }
+                        </div>
+                        <h4>${childData.first_name} ${childData.last_name}</h4>
+                        <span class="category-badge ${categoryInfo.class}">${categoryInfo.label}</span>
+                    </div>
+                    <div class="col-md-8">
+                        <h5>Personal Information</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Age:</strong></td>
+                                <td>${childData.age_years} years (${childData.age_months} months)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong></td>
+                                <td>${childData.gender ? childData.gender.charAt(0).toUpperCase() + childData.gender.slice(1) : 'Not specified'}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date of Birth:</strong></td>
+                                <td>${new Date(childData.date_of_birth).toLocaleDateString()}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Multiple Birth:</strong></td>
+                                <td>${childData.is_multiple_birth ? 'Yes' : 'No'}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Registered:</strong></td>
+                                <td>${new Date(childData.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        </table>
+                        
+                        ${childData.notes ? `
+                            <h5>Notes</h5>
+                            <p class="text-muted">${childData.notes}</p>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('childProfileContent').innerHTML = modalContent;
+            document.getElementById('childProfileModalLabel').innerHTML = `
+                <i class="fas fa-user me-2"></i>${childData.first_name} ${childData.last_name} - Profile
+            `;
+            
+            new bootstrap.Modal(document.getElementById('childProfileModal')).show();
+        }
+        
+        function viewChildAssessments(childId) {
+            // Find child data
+            const childCards = document.querySelectorAll('.child-card');
+            let childData = null;
+            
+            childCards.forEach(card => {
+                const data = JSON.parse(card.dataset.childData);
+                if (data.id === childId) {
+                    childData = data;
+                }
+            });
+            
+            if (!childData) return;
+            
+            const assessments = childData.assessments || [];
+            
+            let modalContent = '';
+            
+            if (assessments.length === 0) {
+                modalContent = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No assessments recorded yet for ${childData.first_name}.
+                    </div>
+                `;
+            } else {
+                modalContent = assessments.map(assessment => `
+                    <div class="assessment-item">
+                        <div class="assessment-header">
+                            <div class="assessment-title">${assessment.title}</div>
+                            <div class="assessment-date">${new Date(assessment.created_at).toLocaleDateString()}</div>
+                        </div>
+                        
+                        ${assessment.description ? `<p class="text-muted mb-2">${assessment.description}</p>` : ''}
+                        
+                        <div class="assessment-scores">
+                            ${assessment.overall_score ? `
+                                <div class="score-item">
+                                    <div class="score-value">${assessment.overall_score}</div>
+                                    <div class="score-label">Overall</div>
+                                </div>
+                            ` : ''}
+                            ${assessment.cognitive_score ? `
+                                <div class="score-item">
+                                    <div class="score-value">${assessment.cognitive_score}</div>
+                                    <div class="score-label">Cognitive</div>
+                                </div>
+                            ` : ''}
+                            ${assessment.language_score ? `
+                                <div class="score-item">
+                                    <div class="score-value">${assessment.language_score}</div>
+                                    <div class="score-label">Language</div>
+                                </div>
+                            ` : ''}
+                            ${assessment.motor_score ? `
+                                <div class="score-item">
+                                    <div class="score-value">${assessment.motor_score}</div>
+                                    <div class="score-label">Motor</div>
+                                </div>
+                            ` : ''}
+                            ${assessment.social_emotional_score ? `
+                                <div class="score-item">
+                                    <div class="score-value">${assessment.social_emotional_score}</div>
+                                    <div class="score-label">Social</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        ${assessment.observations ? `
+                            <div class="mt-2">
+                                <strong>Observations:</strong>
+                                <p class="text-muted mb-0">${assessment.observations}</p>
+                            </div>
+                        ` : ''}
+                        
+                        ${assessment.recommendations ? `
+                            <div class="mt-2">
+                                <strong>Recommendations:</strong>
+                                <p class="text-muted mb-0">${assessment.recommendations}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('assessmentHistoryContent').innerHTML = modalContent;
+            document.getElementById('assessmentHistoryModalLabel').innerHTML = `
+                <i class="fas fa-chart-line me-2"></i>${childData.first_name} ${childData.last_name} - Assessment History
+            `;
+            
+            new bootstrap.Modal(document.getElementById('assessmentHistoryModal')).show();
+        }
+        
+        function contactTeacher() {
+            // This would typically open the messaging system
+            window.location.href = '/chat/conversations';
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Animate progress bars on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const progressFills = entry.target.querySelectorAll('.progress-fill');
+                    progressFills.forEach(fill => {
+                        const width = fill.style.width;
+                        fill.style.width = '0%';
+                        setTimeout(() => {
+                            fill.style.width = width;
+                        }, 100);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Initialize tooltips (if needed)
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+    </script>
 </body>
 </html>

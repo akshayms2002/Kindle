@@ -1,7 +1,7 @@
 import pandas as pd
 from datetime import datetime, timedelta
 from sqlalchemy import func, and_, or_
-from models import db, User, Child, Complaint, Announcement, Enquiry
+from models import db, User, Child, Complaint, Announcement
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
