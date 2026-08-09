@@ -625,6 +625,36 @@
                     Manage Users
                 </a>
             </div>
+            <!-- Children Management Card (Admin Version) -->
+            <div class="feature-card">
+                <div class="card-icon bg-warning text-white">
+                    <i class="fas fa-child"></i>
+                </div>
+                <h4 class="card-title">Children Management</h4>
+                <p class="card-description">
+                    Add, view, and manage all child records across Anganwadis. Admins can access student profiles, oversee enrollments, and delete records if necessary.
+                </p>
+                <div class="mb-3">
+                    <div class="row text-center"> 
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">24</div>
+                            <small class="text-muted">Total Children</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">22</div>
+                            <small class="text-muted">Currently Active</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-info">2</div>
+                            <small class="text-muted">New This Month</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.children') }}" class="card-action">
+                    <i class="fas fa-users-cog me-1"></i>
+                    Manage Children
+                </a>
+            </div>
 
             <!-- Announcements Card -->
             <div class="feature-card">

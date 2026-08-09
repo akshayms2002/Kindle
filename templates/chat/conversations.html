@@ -303,58 +303,60 @@
                     <div class="conversations-list">
                         {% if conversations %}
                             {% for conversation in conversations %}
-                                {% set other_user = conversation.get_other_user(current_user.id) %}
-                                {% set unread_count = conversation.get_unread_count(current_user.id) %}
-                                {% set last_message = conversation.messages|last %}
-                                
-                                <a href="{{ url_for('chat.conversation_detail', conversation_id=conversation.id) }}" 
-                                   class="conversation-item {{ 'unread' if unread_count > 0 }}">
-                                    <div class="avatar">
-                                        {% if other_user.image %}
-                                            <img src="{{ other_user.image }}" alt="{{ other_user.get_full_name() }}" class="w-100 h-100 rounded-circle object-fit-cover">
-                                        {% else %}
-                                            {{ other_user.first_name[0] }}{{ other_user.last_name[0] }}
-                                        {% endif %}
-                                    </div>
-                                    
-                                    <div class="conversation-content">
-                                        <div class="conversation-header">
-                                            <div class="d-flex align-items-center">
-                                                <span class="user-name">{{ other_user.get_full_name() }}</span>
-                                                <span class="user-role {{ other_user.user_type }} ms-2">{{ other_user.user_type }}</span>
-                                            </div>
-                                            {% if unread_count > 0 %}
-                                                <span class="unread-badge">{{ unread_count }}</span>
-                                            {% endif %}
-                                        </div>
-                                        
-                                        {% if last_message %}
-                                            <div class="last-message">
-                                                {% if last_message.attachment %}
-                                                    <i class="fas fa-paperclip me-1"></i>
-                                                    {{ last_message.attachment.original_filename }}
-                                                {% else %}
-                                                    {{ last_message.message_text }}
-                                                {% endif %}
-                                            </div>
-                                            <div class="conversation-meta">
-                                                <span>{{ last_message.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
-                                                {% if last_message.sender_id == current_user.id %}
-                                                    <span>
-                                                        <i class="fas fa-check{{ '-double' if last_message.is_read else '' }} me-1"></i>
-                                                        You
-                                                    </span>
-                                                {% endif %}
-                                            </div>
-                                        {% else %}
-                                            <div class="last-message">No messages yet</div>
-                                            <div class="conversation-meta">
-                                                <span>{{ conversation.created_at.strftime('%b %d, %Y') }}</span>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                </a>
-                            {% endfor %}
+    {% set other_user = conversation.get_other_user(current_user.id) %}
+    {% if other_user %}
+        {% set unread_count = conversation.get_unread_count(current_user.id) %}
+        {% set last_message = conversation.messages|last %}
+        
+        <a href="{{ url_for('chat.conversation_detail', conversation_id=conversation.id) }}" 
+           class="conversation-item {{ 'unread' if unread_count > 0 }}">
+            <div class="avatar">
+                {% if other_user.image %}
+                    <img src="{{ other_user.image }}" alt="{{ other_user.get_full_name() }}" class="w-100 h-100 rounded-circle object-fit-cover">
+                {% else %}
+                    {{ other_user.first_name[0] }}{{ other_user.last_name[0] }}
+                {% endif %}
+            </div>
+            
+            <div class="conversation-content">
+                <div class="conversation-header">
+                    <div class="d-flex align-items-center">
+                        <span class="user-name">{{ other_user.get_full_name() }}</span>
+                        <span class="user-role {{ other_user.user_type }} ms-2">{{ other_user.user_type }}</span>
+                    </div>
+                    {% if unread_count > 0 %}
+                        <span class="unread-badge">{{ unread_count }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if last_message %}
+                    <div class="last-message">
+                        {% if last_message.attachment %}
+                            <i class="fas fa-paperclip me-1"></i>
+                            {{ last_message.attachment.original_filename }}
+                        {% else %}
+                            {{ last_message.message_text }}
+                        {% endif %}
+                    </div>
+                    <div class="conversation-meta">
+                        <span>{{ last_message.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                        {% if last_message.sender_id == current_user.id %}
+                            <span>
+                                <i class="fas fa-check{{ '-double' if last_message.is_read else '' }} me-1"></i>
+                                You
+                            </span>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="last-message">No messages yet</div>
+                    <div class="conversation-meta">
+                        <span>{{ conversation.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </a>
+    {% endif %}
+{% endfor %}
                         {% else %}
                             <div class="empty-state">
                                 <i class="fas fa-comments"></i>

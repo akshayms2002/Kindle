@@ -565,221 +565,180 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        let allAnnouncements = [];
-        let filteredAnnouncements = [];
+    let allAnnouncements = [];
+    let filteredAnnouncements = [];
 
-        // Initialize announcements data
-        document.addEventListener('DOMContentLoaded', function() {
-            // Collect all announcement data
-            const announcementCards = document.querySelectorAll('.announcement-card');
-            allAnnouncements = Array.from(announcementCards).map(card => ({
-                element: card,
-                date: new Date(card.dataset.date),
-                type: card.dataset.type,
-                senderRole: card.dataset.senderRole,
-                urgent: card.dataset.urgent === 'true',
-                title: card.dataset.title,
-                content: card.dataset.content
-            }));
-            
-            filteredAnnouncements = [...allAnnouncements];
-            updateResultsCount();
-        });
+    document.addEventListener('DOMContentLoaded', function () {
+        const announcementCards = document.querySelectorAll('.announcement-card');
+        allAnnouncements = Array.from(announcementCards).map(card => ({
+            element: card,
+            date: new Date(card.dataset.date),
+            type: card.dataset.type,
+            senderRole: card.dataset.senderRole,
+            urgent: card.dataset.urgent === 'true',
+            title: card.dataset.title,
+            content: card.dataset.content
+        }));
 
-        function applyFilters() {
-            showLoading(true);
-            
-            setTimeout(() => {
+        filteredAnnouncements = [...allAnnouncements];
+        updateResultsCount();
+    });
+
+    function applyFilters() {
+        showLoading(true);
+
+        setTimeout(() => {
+            try {
                 const fromDate = document.getElementById('fromDate').value;
                 const toDate = document.getElementById('toDate').value;
                 const announcementType = document.getElementById('announcementType').value;
                 const senderRole = document.getElementById('senderRole').value;
-                // const priority = document.getElementById('priority').value;
                 const searchText = document.getElementById('searchText').value.toLowerCase();
 
                 filteredAnnouncements = allAnnouncements.filter(announcement => {
-                    // Date range filter
                     if (fromDate && announcement.date < new Date(fromDate)) return false;
                     if (toDate && announcement.date > new Date(toDate + 'T23:59:59')) return false;
-                    
-                    // Type filter
                     if (announcementType && announcement.type !== announcementType) return false;
-                    
-                    // Sender role filter
                     if (senderRole && announcement.senderRole !== senderRole) return false;
-                    
-                    // Priority filter
-                    // if (priority === 'urgent' && !announcement.urgent) return false;
-                    // if (priority === 'normal' && announcement.urgent) return false;
-                    
-                    // Search text filter
                     if (searchText && !announcement.title.includes(searchText) && !announcement.content.includes(searchText)) return false;
-                    
                     return true;
                 });
 
                 displayFilteredResults();
                 updateActiveFilters();
+            } catch (err) {
+                console.error("Filtering error:", err);
+            } finally {
                 showLoading(false);
-            }, 500); // Simulate loading time
+            }
+        }, 500);
+    }
+
+    function resetFilters() {
+        document.getElementById('filterForm').reset();
+        filteredAnnouncements = [...allAnnouncements];
+        displayFilteredResults();
+        hideActiveFilters();
+        updateResultsCount();
+    }
+
+    function displayFilteredResults() {
+        const announcementsList = document.getElementById('announcementsList');
+        const noResults = document.getElementById('noResults');
+
+        allAnnouncements.forEach(a => a.element.style.display = 'none');
+
+        if (filteredAnnouncements.length === 0) {
+            announcementsList.style.display = 'none';
+            noResults.style.display = 'block';
+        } else {
+            announcementsList.style.display = 'block';
+            noResults.style.display = 'none';
+            filteredAnnouncements.forEach(a => a.element.style.display = 'block');
         }
 
-        function resetFilters() {
-            document.getElementById('filterForm').reset();
-            filteredAnnouncements = [...allAnnouncements];
-            displayFilteredResults();
+        updateResultsCount();
+        sortAnnouncements();
+    }
+
+    function sortAnnouncements() {
+        const sortBy = document.getElementById('sortBy').value;
+        const announcementsList = document.getElementById('announcementsList');
+
+        filteredAnnouncements.sort((a, b) => {
+            switch (sortBy) {
+                case 'date-desc': return b.date - a.date;
+                case 'date-asc': return a.date - b.date;
+                case 'title-asc': return a.title.localeCompare(b.title);
+                case 'title-desc': return b.title.localeCompare(a.title);
+                case 'type': return a.type.localeCompare(b.type);
+                case 'urgent':
+                    if (a.urgent && !b.urgent) return -1;
+                    if (!a.urgent && b.urgent) return 1;
+                    return b.date - a.date;
+                default: return b.date - a.date;
+            }
+        });
+
+        filteredAnnouncements.forEach(a => announcementsList.appendChild(a.element));
+    }
+
+    function updateResultsCount() {
+        const resultsCount = document.getElementById('resultsCount');
+        const total = allAnnouncements.length;
+        const filtered = filteredAnnouncements.length;
+
+        resultsCount.textContent = (filtered === total)
+            ? `Showing all ${total} announcements`
+            : `Showing ${filtered} of ${total} announcements`;
+    }
+
+    function updateActiveFilters() {
+        const activeFilters = document.getElementById('activeFilters');
+        const filterBadges = document.getElementById('filterBadges');
+        const filters = [];
+
+        const fromDate = document.getElementById('fromDate').value;
+        const toDate = document.getElementById('toDate').value;
+        const announcementType = document.getElementById('announcementType').value;
+        const senderRole = document.getElementById('senderRole').value;
+        const searchText = document.getElementById('searchText').value;
+
+        if (fromDate) filters.push({ label: `From: ${fromDate}`, field: 'fromDate' });
+        if (toDate) filters.push({ label: `To: ${toDate}`, field: 'toDate' });
+        if (announcementType) filters.push({ label: `Type: ${announcementType}`, field: 'announcementType' });
+        if (senderRole) filters.push({ label: `Role: ${senderRole}`, field: 'senderRole' });
+        if (searchText) filters.push({ label: `Search: "${searchText}"`, field: 'searchText' });
+
+        if (filters.length > 0) {
+            filterBadges.innerHTML = filters.map(f =>
+                `<span class="filter-badge">
+                    ${f.label}
+                    <i class="fas fa-times remove-filter" onclick="removeFilter('${f.field}')"></i>
+                </span>`
+            ).join('');
+            activeFilters.style.display = 'block';
+        } else {
             hideActiveFilters();
-            updateResultsCount();
         }
+    }
 
-        function displayFilteredResults() {
-            const announcementsList = document.getElementById('announcementsList');
-            const noResults = document.getElementById('noResults');
-            
-            // Hide all announcements first
-            allAnnouncements.forEach(announcement => {
-                announcement.element.style.display = 'none';
-            });
-            
-            if (filteredAnnouncements.length === 0) {
-                announcementsList.style.display = 'none';
-                noResults.style.display = 'block';
-            } else {
-                announcementsList.style.display = 'block';
-                noResults.style.display = 'none';
-                
-                // Show filtered announcements
-                filteredAnnouncements.forEach(announcement => {
-                    announcement.element.style.display = 'block';
-                });
-            }
-            
-            updateResultsCount();
-            sortAnnouncements();
-        }
+    function removeFilter(field) {
+        document.getElementById(field).value = '';
+        applyFilters();
+    }
 
-        function sortAnnouncements() {
-            const sortBy = document.getElementById('sortBy').value;
-            const announcementsList = document.getElementById('announcementsList');
-            
-            filteredAnnouncements.sort((a, b) => {
-                switch (sortBy) {
-                    case 'date-desc':
-                        return b.date - a.date;
-                    case 'date-asc':
-                        return a.date - b.date;
-                    case 'title-asc':
-                        return a.title.localeCompare(b.title);
-                    case 'title-desc':
-                        return b.title.localeCompare(a.title);
-                    case 'type':
-                        return a.type.localeCompare(b.type);
-                    case 'urgent':
-                        if (a.urgent && !b.urgent) return -1;
-                        if (!a.urgent && b.urgent) return 1;
-                        return b.date - a.date; // Secondary sort by date
-                    default:
-                        return b.date - a.date;
-                }
-            });
-            
-            // Reorder DOM elements
-            filteredAnnouncements.forEach(announcement => {
-                announcementsList.appendChild(announcement.element);
-            });
-        }
+    function hideActiveFilters() {
+        document.getElementById('activeFilters').style.display = 'none';
+    }
 
-        function updateResultsCount() {
-            const resultsCount = document.getElementById('resultsCount');
-            const total = allAnnouncements.length;
-            const filtered = filteredAnnouncements.length;
-            
-            if (filtered === total) {
-                resultsCount.textContent = `Showing all ${total} announcements`;
-            } else {
-                resultsCount.textContent = `Showing ${filtered} of ${total} announcements`;
-            }
-        }
+    function showLoading(show) {
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const announcementsList = document.getElementById('announcementsList');
 
-        function updateActiveFilters() {
-            const activeFilters = document.getElementById('activeFilters');
-            const filterBadges = document.getElementById('filterBadges');
-            const filters = [];
-            
-            const fromDate = document.getElementById('fromDate').value;
-            const toDate = document.getElementById('toDate').value;
-            const announcementType = document.getElementById('announcementType').value;
-            const senderRole = document.getElementById('senderRole').value;
-            // const priority = document.getElementById('priority').value;
-            const searchText = document.getElementById('searchText').value;
-            
-            if (fromDate) filters.push({ label: `From: ${fromDate}`, field: 'fromDate' });
-            if (toDate) filters.push({ label: `To: ${toDate}`, field: 'toDate' });
-            if (announcementType) filters.push({ label: `Type: ${announcementType}`, field: 'announcementType' });
-            if (senderRole) filters.push({ label: `Role: ${senderRole}`, field: 'senderRole' });
-            if (priority) filters.push({ label: `Priority: ${priority}`, field: 'priority' });
-            if (searchText) filters.push({ label: `Search: "${searchText}"`, field: 'searchText' });
-            
-            if (filters.length > 0) {
-                filterBadges.innerHTML = filters.map(filter => 
-                    `<span class="filter-badge">
-                        ${filter.label}
-                        <i class="fas fa-times remove-filter" onclick="removeFilter('${filter.field}')"></i>
-                    </span>`
-                ).join('');
-                activeFilters.style.display = 'block';
-            } else {
-                hideActiveFilters();
-            }
-        }
+        loadingSpinner.style.display = show ? 'block' : 'none';
+        announcementsList.style.opacity = show ? '0.5' : '1';
+    }
 
-        function removeFilter(field) {
-            document.getElementById(field).value = '';
+    document.getElementById('searchText').addEventListener('input', function () {
+        clearTimeout(this.searchTimeout);
+        this.searchTimeout = setTimeout(() => {
             applyFilters();
-        }
+        }, 300);
+    });
 
-        function hideActiveFilters() {
-            document.getElementById('activeFilters').style.display = 'none';
-        }
-
-        function showLoading(show) {
-            const loadingSpinner = document.getElementById('loadingSpinner');
-            const announcementsList = document.getElementById('announcementsList');
-            
-            if (show) {
-                loadingSpinner.style.display = 'block';
-                announcementsList.style.opacity = '0.5';
-            } else {
-                loadingSpinner.style.display = 'none';
-                announcementsList.style.opacity = '1';
-            }
-        }
-
-        // Real-time search
-        document.getElementById('searchText').addEventListener('input', function() {
-            clearTimeout(this.searchTimeout);
-            this.searchTimeout = setTimeout(() => {
-                applyFilters();
-            }, 300);
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
         });
+    }, 5000);
 
-        // Auto-dismiss alerts
-        setTimeout(() => {
-            document.querySelectorAll('.alert').forEach(alert => {
-                const bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            });
-        }, 5000);
+    document.addEventListener('DOMContentLoaded', function () {
+        const today = new Date();
+        document.getElementById('toDate').value = today.toISOString().split('T')[0];
+    });
+</script>
 
-        // Set default date range (last 30 days)
-        document.addEventListener('DOMContentLoaded', function() {
-            const today = new Date();
-            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
-            
-            document.getElementById('toDate').value = today.toISOString().split('T')[0];
-            // Uncomment to set default from date
-            // document.getElementById('fromDate').value = thirtyDaysAgo.toISOString().split('T')[0];
-        });
-    </script>
 </body>
 </html>

@@ -541,12 +541,6 @@
                         <button class="btn btn-view btn-sm" onclick="viewAnnouncement({{ announcement.id }})" title="View Details">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button class="btn btn-edit btn-sm" onclick="editAnnouncement({{ announcement.id }})" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-toggle btn-sm" onclick="toggleAnnouncement({{ announcement.id }})" title="{{ 'Unpublish' if announcement.is_active else 'Publish' }}">
-                            <i class="fas fa-{{ 'eye-slash' if announcement.is_active else 'eye' }}"></i>
-                        </button>
                         <button class="btn btn-delete btn-sm" onclick="deleteAnnouncement({{ announcement.id }})" title="Delete">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -579,7 +573,6 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="editCurrentAnnouncement()">Edit Announcement</button>
                 </div>
             </div>
         </div>
@@ -714,63 +707,88 @@
 
         // Announcement actions
         function viewAnnouncement(announcementId) {
-            currentAnnouncementId = announcementId;
-            const modalBody = document.getElementById('announcementModalBody');
-            
-            // Show loading
+    currentAnnouncementId = announcementId;
+    const modalBody = document.getElementById('announcementModalBody');
+
+    // Show loading spinner
+    modalBody.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading announcement details...</p>
+        </div>
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
+    modal.show();
+
+    // Fetch real data
+    fetch(`/admin/announcements/${announcementId}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
             modalBody.innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Loading...</span>
+                <div class="announcement-details">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Announcement ID:</strong> #${data.id}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong> 
+                            <span class="meta-badge ${data.is_active ? 'status-published' : 'status-draft'}">
+                                ${data.is_active ? 'Published' : 'Draft'}
+                            </span>
+                        </div>
                     </div>
-                    <p class="mt-2">Loading announcement details...</p>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Type:</strong> 
+                            <span class="meta-badge type-${data.type}">
+                                ${data.type.charAt(0).toUpperCase() + data.type.slice(1)}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Priority:</strong> 
+                            ${data.is_urgent ? `
+                                <span class="urgent-badge">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>URGENT
+                                </span>` : 'Normal'}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Title:</strong> ${data.title}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Content:</strong>
+                        <div class="mt-2 p-3 bg-light rounded">
+                            ${data.content}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Published:</strong> ${data.publish_date}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Author:</strong> ${data.author}
+                        </div>
+                    </div>
                 </div>
             `;
-            
-            const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
-            modal.show();
-            
-            // Simulate loading announcement details
-            setTimeout(() => {
-                modalBody.innerHTML = `
-                    <div class="announcement-details">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Announcement ID:</strong> #${announcementId}
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Status:</strong> <span class="meta-badge status-published">Published</span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Type:</strong> <span class="meta-badge type-general">General</span>
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Priority:</strong> <span class="priority-badge priority-medium">Normal</span>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <strong>Title:</strong> Sample Announcement Title
-                        </div>
-                        <div class="mb-3">
-                            <strong>Content:</strong>
-                            <div class="mt-2 p-3 bg-light rounded">
-                                This is the full content of the announcement that would be loaded from the database.
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Published:</strong> ${new Date().toLocaleDateString()}
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Author:</strong> {{ current_user.get_full_name() }}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }, 1000);
-        }
+        })
+        .catch(err => {
+            console.error('Error loading announcement:', err);
+            modalBody.innerHTML = `
+                <div class="alert alert-danger">
+                    Failed to load announcement details. Please try again.
+                </div>
+            `;
+        });
+}
 
         function editAnnouncement(announcementId) {
             // Implementation for editing announcement

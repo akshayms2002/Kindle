@@ -4,7 +4,9 @@ from wtforms import StringField, PasswordField, SelectField, TextAreaField, Bool
 from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError, Optional
 from models import User
 from datetime import date
-
+from wtforms.validators import DataRequired, Email
+from flask_wtf.file import FileAllowed, FileRequired
+from wtforms.fields import EmailField
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Password', validators=[DataRequired()])
@@ -164,18 +166,13 @@ class ChildRegistrationForm(FlaskForm):
         Optional(),
         FileAllowed(['jpg', 'jpeg', 'png', 'gif'], 'Images only!')
     ])
-    is_multiple_birth = BooleanField('Multiple Birth (Twin/Triplet)')
-    birth_order = IntegerField('Birth Order', validators=[
-        Optional()
-    ])
     notes = TextAreaField('Additional Notes', validators=[
         Optional(),
         Length(max=1000, message='Notes cannot exceed 1000 characters')
     ])
     submit = SubmitField('Register Child')
-    
+
     def validate_guardian_email(self, guardian_email):
-        """Validate that the guardian email exists and belongs to a parent"""
         user = User.query.filter_by(email=guardian_email.data.lower().strip()).first()
         if not user:
             raise ValidationError('Guardian email not found. Please ensure the parent is registered in the system.')
@@ -183,22 +180,51 @@ class ChildRegistrationForm(FlaskForm):
             raise ValidationError('The provided email does not belong to a parent account.')
         if not user.is_active:
             raise ValidationError('The guardian account is inactive. Please contact administration.')
-    
+
     def validate_date_of_birth(self, date_of_birth):
-        """Validate that the date of birth is reasonable"""
         if date_of_birth.data > date.today():
             raise ValidationError('Date of birth cannot be in the future.')
-        
-        # Check if child is too old (e.g., more than 18 years)
+
         age_years = (date.today() - date_of_birth.data).days / 365.25
-        if age_years > 18:
-            raise ValidationError('Child appears to be too old for this system (over 18 years).')
+        if age_years > 8:
+            raise ValidationError('Child appears to be too old for this system (over 5 years).')
         if age_years < 0:
             raise ValidationError('Invalid date of birth.')
-    
-    def validate_birth_order(self, birth_order):
-        """Validate birth order if multiple birth is selected"""
-        if self.is_multiple_birth.data and not birth_order.data:
-            raise ValidationError('Birth order is required for multiple births.')
-        if birth_order.data and birth_order.data < 1:
-            raise ValidationError('Birth order must be a positive number.')
+        if age_years < 2:
+            raise ValidationError('Child appears to be too young for this system (under 2 years).')
+
+from flask_wtf import FlaskForm
+from wtforms import StringField, DateField, SelectField, TextAreaField, BooleanField, IntegerField, FileField
+from wtforms.validators import DataRequired, Optional, Length, Email
+from flask_wtf.file import FileAllowed
+
+class ChildForm(FlaskForm):
+    first_name = StringField('First Name', validators=[DataRequired(), Length(max=50)])
+    last_name = StringField('Last Name', validators=[DataRequired(), Length(max=50)])
+    date_of_birth = DateField('Date of Birth', validators=[DataRequired()])
+    gender = SelectField('Gender', choices=[('male', 'Male'), ('female', 'Female')], validators=[Optional()])
+    guardian_email = StringField('Guardian Email', validators=[DataRequired(), Email()])
+    birth_order = IntegerField('Birth Order', validators=[Optional()])
+    # image = FileField('Child Photo', validators=[FileAllowed(['jpg', 'jpeg', 'png'], 'Images only!')])
+    notes = TextAreaField('Additional Notes', validators=[Optional(), Length(max=1000)])
+
+    def validate_guardian_email(self, guardian_email):
+        user = User.query.filter_by(email=guardian_email.data.lower().strip()).first()
+        if not user:
+            raise ValidationError('Guardian email not found. Please ensure the parent is registered in the system.')
+        if user.user_type != 'parent':
+            raise ValidationError('The provided email does not belong to a parent account.')
+        if not user.is_active:
+            raise ValidationError('The guardian account is inactive. Please contact administration.')
+
+    def validate_date_of_birth(self, date_of_birth):
+        if date_of_birth.data > date.today():
+            raise ValidationError('Date of birth cannot be in the future.')
+
+        age_years = (date.today() - date_of_birth.data).days / 365.25
+        if age_years > 8:
+            raise ValidationError('Child appears to be too old for this system (over 5 years).')
+        if age_years < 0:
+            raise ValidationError('Invalid date of birth.')
+        if age_years < 2:
+            raise ValidationError('Child appears to be too young for this system (under 2 years).')

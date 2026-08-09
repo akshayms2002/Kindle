@@ -608,10 +608,12 @@
                     <tbody id="complaintsTableBody">
                         {% for complaint in complaints %}
                         <tr class="complaint-row"
-                            data-subject="{{ complaint.subject.lower() }}"
-                            data-body="{{ complaint.body.lower() }}"
-                            data-date="{{ complaint.reported_date.isoformat() }}"
-                            data-status="{{ complaint.status }}">
+                                data-id="{{ complaint.id }}"
+                                data-subject="{{ complaint.subject.lower() }}"
+                                data-body="{{ complaint.body.lower() }}"
+                                data-date="{{ complaint.reported_date.isoformat() }}"
+                                data-status="{{ complaint.status }}">
+
                             <td>
                                 <div class="fw-semibold complaint-subject">{{ complaint.subject }}</div>
                             </td>
@@ -708,6 +710,7 @@
     {% endwith %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
         let allComplaints = [];
         let filteredComplaints = [];
@@ -720,6 +723,7 @@
             // Collect all complaint data
             const complaintRows = document.querySelectorAll('.complaint-row');
             allComplaints = Array.from(complaintRows).map(row => ({
+                id: row.dataset.id,
                 element: row,
                 subject: row.dataset.subject,
                 body: row.dataset.body,
@@ -733,7 +737,7 @@
             // Add event listeners
             setupEventListeners();
         });
-
+        
         function setupEventListeners() {
             // Search input
             document.getElementById('searchInput').addEventListener('input', function() {
@@ -997,42 +1001,55 @@
         }
 
         function viewComplaint(complaintId) {
-            // In a real application, you would fetch complaint details from the server
-            const modalBody = document.getElementById('complaintModalBody');
-            modalBody.innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <p class="mt-2">Loading complaint details...</p>
-                </div>
-            `;
-            
-            const modal = new bootstrap.Modal(document.getElementById('complaintModal'));
-            modal.show();
-            
-            // Simulate loading complaint details
-            setTimeout(() => {
-                modalBody.innerHTML = `
-                    <div class="complaint-details-view">
-                        <h6>Complaint #${complaintId}</h6>
-                        <p><strong>Subject:</strong> Sample complaint subject</p>
-                        <p><strong>Details:</strong> This is a sample complaint description that would be loaded from the server.</p>
-                        <p><strong>Status:</strong> <span class="status-badge status-pending">Pending</span></p>
-                        <p><strong>Submitted:</strong> ${new Date().toLocaleDateString()}</p>
-                        <hr>
-                        <h6>Resolution Notes</h6>
-                        <p class="text-muted">No resolution notes available yet.</p>
-                    </div>
-                `;
-            }, 1000);
-        }
+                        const modalBody = document.getElementById('complaintModalBody');
 
-       
-        // Auto-dismiss alerts
-        setTimeout(() => {
-            document.querySelectorAll('.alert').forEach(alert => {
-                const bsAlert = new bootstrap.Alert(alert);
+                        // Show loading spinner
+                        modalBody.innerHTML = `
+                            <div class="text-center">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading complaint details...</p>
+                            </div>
+                        `;
+
+                        // Show modal
+                        const modal = new bootstrap.Modal(document.getElementById('complaintModal'));
+                        modal.show();
+
+                        // Find the complaint from the already fetched allComplaints
+                        const complaint = allComplaints.find(c => c.id == complaintId);
+
+                        if (!complaint) {
+                            modalBody.innerHTML = `
+                                <div class="alert alert-danger">Complaint not found.</div>
+                            `;
+                            return;
+                        }
+
+                        // After slight delay, show the actual details
+                        setTimeout(() => {
+                            modalBody.innerHTML = `
+                                <div class="complaint-details-view">
+                                    <h6>Complaint #${complaintId}</h6>
+                                    <p><strong>Subject:</strong> ${complaint.subject}</p>
+                                    <p><strong>Details:</strong> ${complaint.body}</p>
+                                    <p><strong>Status:</strong> 
+                                        <span class="status-badge status-${complaint.status.toLowerCase()}">${complaint.status}</span>
+                                    </p>
+                                    <p><strong>Submitted:</strong> ${new Date(complaint.reported_date).toLocaleDateString()}</p>
+                                    <hr>
+                                    <h6>Resolution Notes</h6>
+                                    <p class="text-muted">${complaint.resolution_notes || 'No resolution notes available yet.'}</p>
+                                </div>
+                            `;
+                        }, 300); // Optional delay for smoother transition
+                    }
+
+       // Auto-dismiss alerts
+       setTimeout(() => {
+           document.querySelectorAll('.alert').forEach(alert => {
+               const bsAlert = new bootstrap.Alert(alert);
                 bsAlert.close();
             });
         }, 5000);

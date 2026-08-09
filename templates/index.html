@@ -95,7 +95,7 @@
                             <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
+                            <a class="nav-link" href="{{ url_for('auth.register_parent') }}">Register</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -112,7 +112,7 @@
                     <p class="lead mb-5">Streamline communication between parents, teachers, and administrators. Manage assessments, track progress, and stay connected with your school community.</p>
                     {% if not current_user.is_authenticated %}
                         <div class="d-flex gap-3 justify-content-center">
-                            <a href="{{ url_for('auth.register') }}" class="btn btn-custom btn-lg">
+                            <a href="{{ url_for('auth.register_parent') }}" class="btn btn-custom btn-lg">
                                 <i class="fas fa-user-plus me-2"></i>Get Started
                             </a>
                             <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
@@ -191,38 +191,7 @@
     </section>
 
     <!-- Registration CTA Section -->
-    {% if not current_user.is_authenticated %}
-    <section class="py-5 bg-light">
-        <div class="container">
-            <div class="row text-center">
-                <div class="col-lg-8 mx-auto">
-                    <h3 class="fw-bold mb-4">Ready to Join Our School Community?</h3>
-                    <p class="lead text-muted mb-4">Choose your role and start your journey with our comprehensive school management system</p>
-                    <div class="row g-3 justify-content-center">
-                        <div class="col-md-3">
-                            <a href="{{ url_for('auth.register_parent') }}" class="btn btn-outline-success btn-lg w-100">
-                                <i class="fas fa-users d-block mb-2" style="font-size: 2rem;"></i>
-                                Register as Parent
-                            </a>
-                        </div>
-                        <div class="col-md-3">
-                            <a href="{{ url_for('auth.register_teacher') }}" class="btn btn-outline-primary btn-lg w-100">
-                                <i class="fas fa-chalkboard-teacher d-block mb-2" style="font-size: 2rem;"></i>
-                                Register as Teacher
-                            </a>
-                        </div>
-                        <div class="col-md-3">
-                            <a href="{{ url_for('auth.register_administrator') }}" class="btn btn-outline-danger btn-lg w-100">
-                                <i class="fas fa-shield-alt d-block mb-2" style="font-size: 2rem;"></i>
-                                Register as Admin
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    {% endif %}
+    
 
     <!-- Statistics Section -->
     <section class="py-5 {{ 'bg-light' if current_user.is_authenticated else '' }}">

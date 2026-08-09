@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash
 from flask_login import login_required, current_user
+from forms import ChildForm
+
 from datetime import datetime, timedelta
 from models import db, Assessment, Child, Announcement, Complaint, User, SkillDomain, Activity, ActivityLog
 from forms import ChildRegistrationForm
@@ -8,6 +10,7 @@ from utils.ml_integration import MLModelIntegration
 from utils.ml_models.classifier import run_classification
 import os
 import random
+from werkzeug.utils import secure_filename
 
 teacher_bp = Blueprint('teacher', __name__)
 
@@ -803,26 +806,23 @@ def children():
 @teacher_bp.route('/children/new', methods=['GET', 'POST'])
 @login_required
 def new_child():
-    """Register a new child"""
     if current_user.user_type != 'teacher':
         flash('Access denied', 'error')
         return redirect(url_for('main.index'))
-    
+
     form = ChildRegistrationForm()
-    
+
     if form.validate_on_submit():
         try:
-            # Get guardian by email
             guardian = User.query.filter_by(
                 email=form.guardian_email.data.lower().strip(),
                 user_type='parent'
             ).first()
-            
+
             if not guardian:
                 flash('Guardian not found. Please ensure the parent is registered.', 'error')
                 return render_template('teacher/new_child.html', form=form)
-            
-            # Handle image upload
+
             image_path = None
             if form.image.data:
                 file_info = save_uploaded_file(form.image.data)
@@ -830,8 +830,7 @@ def new_child():
                     image_path = file_info['filename']
                 else:
                     flash('Failed to upload image. Please check file type and size.', 'warning')
-            
-            # Create new child
+
             child = Child(
                 first_name=form.first_name.data.strip(),
                 last_name=form.last_name.data.strip(),
@@ -840,22 +839,42 @@ def new_child():
                 guardian_email=form.guardian_email.data.lower().strip(),
                 guardian_id=guardian.id,
                 image=image_path,
-                is_multiple_birth=form.is_multiple_birth.data,
-                birth_order=form.birth_order.data if form.is_multiple_birth.data else None,
                 notes=form.notes.data.strip() if form.notes.data else None
             )
-            
+
             db.session.add(child)
             db.session.commit()
-            
+
             flash(f'Child {child.get_full_name()} has been successfully registered!', 'success')
             return redirect(url_for('teacher.children'))
-            
+
         except Exception as e:
             db.session.rollback()
             flash(f'An error occurred while registering the child: {str(e)}', 'error')
-    
+
     return render_template('teacher/new_child.html', form=form)
+
+
+
+@teacher_bp.route('/children/<int:child_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_child(child_id):
+    child = Child.query.get_or_404(child_id)
+    form = ChildForm(obj=child)  # Prefill form
+
+    if form.validate_on_submit():
+        try:
+            form.populate_obj(child)  # Update all fields
+
+            db.session.commit()
+            flash("Child profile updated successfully.", "success")
+            return redirect(url_for('teacher.view_child', child_id=child.id))
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f"Error updating child: {str(e)}", "danger")
+
+    return render_template('teacher/edit_child.html', form=form, child=child)
 
 @teacher_bp.route('/children/<int:child_id>')
 @login_required
@@ -1101,3 +1120,13 @@ def flagged_children():
             })
 
     return render_template('teacher/flagged_children.html', flagged_children=flagged_list)
+@teacher_bp.route('/skill_domains')
+@login_required
+def skill_domains():
+    """Show all skill domains and their activities"""
+    if current_user.user_type != 'teacher':
+        flash('Access denied', 'error')
+        return redirect(url_for('main.index'))
+
+    skill_domains = SkillDomain.query.order_by(SkillDomain.id.asc()).all()
+    return render_template('teacher/skill_domains.html', skill_domains=skill_domains)

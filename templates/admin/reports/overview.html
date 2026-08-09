@@ -379,28 +379,49 @@
                 </a>
             </div>
 
-            <!-- System Performance Report -->
-            <div class="report-card">
-                <div class="card-icon system">
-                    <i class="fas fa-server"></i>
-                </div>
-                <h4 class="card-title">System Performance Metrics</h4>
-                <p class="card-description">
-                    System health indicators and performance metrics based on database activity and usage patterns.
-                </p>
-                <ul class="card-features">
-                    <li><i class="fas fa-check"></i>Database activity metrics</li>
-                    <li><i class="fas fa-check"></i>Daily system usage patterns</li>
-                    <li><i class="fas fa-check"></i>Recent activity analysis</li>
-                    <li><i class="fas fa-check"></i>System health indicators</li>
-                    <li><i class="fas fa-check"></i>Performance trend analysis</li>
-                </ul>
-                <a href="{{ url_for('admin.system_report') }}" class="card-action">
-                    <i class="fas fa-chart-area"></i>
-                    Generate Report
-                </a>
-            </div>
-        </section>
+           <!-- Activities Report -->
+<div class="report-card">
+    <div class="card-icon system">
+        <i class="fas fa-tasks"></i>
+    </div>
+    <h4 class="card-title">Activities Report</h4>
+    <p class="card-description">
+        Track user and system-generated activities across the platform, including logins, updates, and data submissions.
+    </p>
+    <ul class="card-features">
+        <li><i class="fas fa-check"></i>User and system activities</li>
+        <li><i class="fas fa-check"></i>Login and access logs</li>
+        <li><i class="fas fa-check"></i>Content update tracking</li>
+        <li><i class="fas fa-check"></i>Data entry and interaction logs</li>
+        <li><i class="fas fa-check"></i>Timestamped event history</li>
+    </ul>
+    <a href="{{ url_for('admin.activities_report') }}" class="card-action">
+        <i class="fas fa-chart-line"></i>
+        Generate Report
+    </a>
+</div>
+
+<!-- Assessments Report -->
+<div class="report-card">
+    <div class="card-icon system">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+    <h4 class="card-title">Assessments Report</h4>
+    <p class="card-description">
+        Analyze the assessments conducted on children including scores, trends, and progress over time.
+    </p>
+    <ul class="card-features">
+        <li><i class="fas fa-check"></i>Assessment participation metrics</li>
+        <li><i class="fas fa-check"></i>Skill-wise performance analysis</li>
+        <li><i class="fas fa-check"></i>Historical performance trends</li>
+        <li><i class="fas fa-check"></i>Identifying areas for improvement</li>
+        <li><i class="fas fa-check"></i>Clustering and scoring breakdown</li>
+    </ul>
+    <a href="{{ url_for('admin.assessments_report') }}" class="card-action">
+        <i class="fas fa-file-alt"></i>
+        Generate Report
+    </a>
+</div>
 
         <!-- Recent Activity -->
         <section class="recent-activity">

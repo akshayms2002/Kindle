@@ -74,7 +74,7 @@ def detect_anomalies(children):
                     'domain': 'Motor',
                     'score': round(row['motor'], 2),
                     'threshold': '> 4.8',
-                    'reason': 'Unusually high motor activity; may indicate hyperactivity',
+                    'reason': 'Unusually high motor activity',
                     'suggestion': 'Balance with calm, fine motor activities like sorting, stacking, drawing'
                 })
             if row['social'] < 2.0:

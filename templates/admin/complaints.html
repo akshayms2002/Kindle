@@ -357,14 +357,7 @@
         <section class="complaints-table">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="mb-0">Complaints List</h4>
-                <div class="export-buttons">
-                    <button class="btn btn-export" onclick="exportToCSV()">
-                        <i class="fas fa-file-csv me-2"></i>Export CSV
-                    </button>
-                    <button class="btn btn-export" onclick="exportToPDF()">
-                        <i class="fas fa-file-pdf me-2"></i>Export PDF
-                    </button>
-                </div>
+                
             </div>
 
             <div class="table-responsive">
@@ -473,7 +466,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="updateComplaintStatus()">Update Status</button>
+                    
                 </div>
             </div>
         </div>
@@ -641,56 +634,65 @@
 
         // Complaint actions
         function viewComplaint(complaintId) {
-            currentComplaintId = complaintId;
-            const modalBody = document.getElementById('complaintModalBody');
-            
-            // Show loading
+    currentComplaintId = complaintId;
+    const modalBody = document.getElementById('complaintModalBody');
+
+    modalBody.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading complaint details...</p>
+        </div>
+    `;
+
+    const modal = new bootstrap.Modal(document.getElementById('complaintModal'));
+    modal.show();
+
+    fetch(`/admin/complaints/${complaintId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                modalBody.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                return;
+            }
+
             modalBody.innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Loading...</span>
+                <div class="complaint-details">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Complaint ID:</strong> #${data.id}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong> <span class="status-badge status-${data.status}">${data.status}</span>
+                        </div>
                     </div>
-                    <p class="mt-2">Loading complaint details...</p>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Sender:</strong> ${data.parent_name} (ID: ${data.parent_id})
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Submitted:</strong> ${data.reported_date}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Subject:</strong> ${data.subject}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <p class="mt-2">${data.body}</p>
+                    </div>
+                    <hr>
+                    
                 </div>
             `;
-            
-            const modal = new bootstrap.Modal(document.getElementById('complaintModal'));
-            modal.show();
-            
-            // Simulate loading complaint details
-            setTimeout(() => {
-                modalBody.innerHTML = `
-                    <div class="complaint-details">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Complaint ID:</strong> #${complaintId}
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Status:</strong> <span class="status-badge status-pending">Pending</span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Sender:</strong> John Doe (ID: 123)
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Submitted:</strong> ${new Date().toLocaleDateString()}
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <strong>Subject:</strong> Sample complaint subject
-                        </div>
-                        <div class="mb-3">
-                            <strong>Description:</strong>
-                            <p class="mt-2">This is a detailed description of the complaint that would be loaded from the database.</p>
-                        </div>
-                        <hr>
-                        <h6>Internal Notes</h6>
-                        <textarea class="form-control" rows="3" placeholder="Add internal notes..."></textarea>
-                    </div>
-                `;
-            }, 1000);
-        }
+        })
+        .catch(error => {
+            modalBody.innerHTML = `<div class="alert alert-danger">Failed to load complaint details. Try again.</div>`;
+            console.error('Error fetching complaint:', error);
+        });
+}
+
 
         function updateStatus(complaintId) {
             // Implementation for status update

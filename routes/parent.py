@@ -235,30 +235,30 @@ def announcements():
     
     return render_template('parent/announcements.html', announcements=announcements)
 
-@parent_bp.route('/enquiry', methods=['POST'])
-@login_required
-def submit_enquiry():
-    """Submit a new enquiry"""
-    if current_user.user_type != 'parent':
-        return jsonify({'error': 'Access denied'}), 403
+# @parent_bp.route('/enquiry', methods=['POST'])
+# @login_required
+# def submit_enquiry():
+#     """Submit a new enquiry"""
+#     if current_user.user_type != 'parent':
+#         return jsonify({'error': 'Access denied'}), 403
     
-    try:
-        enquiry = Enquiry(
-            sender_id=current_user.id,
-            message=request.form.get('message'),
-            category=request.form.get('subject')
-        )
+#     try:
+#         enquiry = Enquiry(
+#             sender_id=current_user.id,
+#             message=request.form.get('message'),
+#             category=request.form.get('subject')
+#         )
         
-        db.session.add(enquiry)
-        db.session.commit()
+#         db.session.add(enquiry)
+#         db.session.commit()
         
-        flash('Your enquiry has been submitted successfully. We will respond within 24 hours.', 'success')
-        return redirect(url_for('parent.dashboard'))
+#         flash('Your enquiry has been submitted successfully. We will respond within 24 hours.', 'success')
+#         return redirect(url_for('parent.dashboard'))
         
-    except Exception as e:
-        db.session.rollback()
-        flash('An error occurred while submitting your enquiry. Please try again.', 'error')
-        return redirect(url_for('parent.dashboard'))
+#     except Exception as e:
+#         db.session.rollback()
+#         flash('An error occurred while submitting your enquiry. Please try again.', 'error')
+#         return redirect(url_for('parent.dashboard'))
 
 # API routes for AJAX requests
 @parent_bp.route('/api/children')

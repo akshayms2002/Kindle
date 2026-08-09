@@ -1,8 +1,11 @@
-from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, send_file, make_response
+from flask import Blueprint, current_app, render_template, request, jsonify, redirect, url_for, flash, send_file, make_response
 from flask_login import login_required, current_user
 from datetime import datetime, timedelta
 from models import db, User, Child, Complaint, Announcement, Assessment, Conversation, ChatMessage, Attachment
+from routes import parent
 from utils.reports import report_generator
+from datetime import date
+
 import os
 
 admin_bp = Blueprint('admin', __name__)
@@ -37,6 +40,40 @@ def users():
     
     users = User.query.order_by(User.created_at.desc()).all()
     return render_template('admin/users.html', users=users)
+from flask import Blueprint, request, jsonify, current_app
+from flask_login import login_required
+from models import User, db
+
+@admin_bp.route('/announcements/<int:announcement_id>', methods=['GET'])
+@login_required
+def get_announcement_details(announcement_id):
+    announcement = Announcement.query.get_or_404(announcement_id)
+
+    return jsonify({
+        'id': announcement.id,
+        'title': announcement.title,
+        'content': announcement.content,
+        'type': announcement.announcement_type,
+        'is_active': announcement.is_active,
+        'is_urgent': announcement.is_urgent,
+        'publish_date': announcement.publish_date.strftime('%B %d, %Y at %I:%M %p'),
+        'author': announcement.sender.get_full_name() if announcement.sender else 'Unknown'
+    })
+
+@admin_bp.route('/users/<int:user_id>/delete', methods=['POST'])
+@login_required
+def delete_user(user_id):
+    try:
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'success': False, 'error': 'User not found'}), 404
+
+        db.session.delete(user)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'User deleted successfully'})
+    except Exception as e:
+        current_app.logger.error(f'Error deleting user {user_id}: {e}', exc_info=True)
+        return jsonify({'success': False, 'error': 'Server error while deleting user'}), 500
 
 @admin_bp.route('/users/<int:user_id>/toggle-status', methods=['POST'])
 @login_required
@@ -64,225 +101,151 @@ def toggle_user_status(user_id):
         'message': f'User {user.get_full_name()} has been {status}',
         'is_active': user.is_active
     })
+    
+    
+@admin_bp.route('/complaints/<int:complaint_id>', methods=['GET'])
+@login_required
+def get_complaint_detail(complaint_id):
+    complaint = Complaint.query.get(complaint_id)
+    if not complaint:
+        return jsonify({'error': 'Complaint not found'}), 404
+
+    return jsonify({
+        'id': complaint.id,
+        'subject': complaint.subject,
+        'body': complaint.body,
+        'status': complaint.status,
+        'reported_date': complaint.reported_date.strftime('%d/%m/%Y %I:%M %p'),
+        'parent_name': complaint.parent.get_full_name() if complaint.parent else 'Unknown',
+        'parent_id': complaint.parent_id
+    })
+
+def calculate_age(dob):
+    today = date.today()
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 @admin_bp.route('/users/<int:user_id>/check-dependencies', methods=['GET'])
 @login_required
 def check_user_dependencies(user_id):
-    """Check what data will be affected by deleting this user"""
-    if current_user.user_type != 'administrator':
-        return jsonify({'error': 'Access denied'}), 403
-    
-    user = User.query.get(user_id)
-    if user is None:
-        return jsonify({'error': 'User not found'}), 404
-    # --- END OF ADDITION ---
-
-    # Prevent deletion of the last administrator
-    if user.user_type == 'administrator':
-        admin_count = User.query.filter_by(user_type='administrator').count()
-        if admin_count <= 1:
-            return jsonify({
-                'error': 'Cannot delete the last administrator',
-                'can_delete': False
-            }), 400
-    
-    dependencies = {
-        'user_info': {
-            'id': user.id,
-            'name': user.get_full_name(),
-            'email': user.email,
-            'user_type': user.user_type,
-            'created_at': user.created_at.strftime('%Y-%m-%d'),
-            'is_active': user.is_active
-        },
-        'can_delete': True,
-        'dependencies': {}
-    }
-    
-    # Check for children (if parent)
-    if user.user_type == 'parent':
-        children = Child.query.filter_by(guardian_id=user.id).all()
-        if children:
-            dependencies['dependencies']['children'] = {
-                'count': len(children),
-                'items': [
-                    {
-                        'id': child.id,
-                        'name': child.get_full_name(),
-                        'age': child.get_age_in_years(),
-                        'created_at': child.created_at.strftime('%Y-%m-%d')
-                    } for child in children
-                ]
-            }
-    
-    # Check for complaints
-    complaints = Complaint.query.filter_by(parent_id=user.id).all()
-    if complaints:
-        dependencies['dependencies']['complaints'] = {
-            'count': len(complaints),
-            'pending': len([c for c in complaints if c.status == 'pending']),
-            'resolved': len([c for c in complaints if c.status == 'resolved']),
-            'items': [
-                {
-                    'id': complaint.id,
-                    'subject': complaint.subject,
-                    'status': complaint.status,
-                    'reported_date': complaint.reported_date.strftime('%Y-%m-%d')
-                } for complaint in complaints[:5]  # Show only first 5
-            ]
-        }
-    
-    # Check for assessments (if teacher)
-    if user.user_type == 'teacher':
-        assessments = Assessment.query.filter_by(assessor_id=user.id).all()
-        if assessments:
-            dependencies['dependencies']['assessments'] = {
-                'count': len(assessments),
-                'items': [
-                    {
-                        'id': assessment.id,
-                        'title': assessment.title,
-                        'child_name': assessment.child.get_full_name() if assessment.child else 'Unknown',
-                        'status': assessment.status,
-                        'created_at': assessment.created_at.strftime('%Y-%m-%d')
-                    } for assessment in assessments[:5]  # Show only first 5
-                ]
-            }
-    
-    # Check for announcements
-    announcements = Announcement.query.filter_by(sender_id=user.id).all()
-    if announcements:
-        dependencies['dependencies']['announcements'] = {
-            'count': len(announcements),
-            'active': len([a for a in announcements if a.is_active]),
-            'items': [
-                {
-                    'id': announcement.id,
-                    'title': announcement.title,
-                    'type': announcement.announcement_type,
-                    'is_active': announcement.is_active,
-                    'created_at': announcement.created_at.strftime('%Y-%m-%d')
-                } for announcement in announcements[:5]  # Show only first 5
-            ]
-        }
-    
-   
-    
-    # Check for chat conversations
-    conversations = Conversation.query.filter(
-        db.or_(
-            Conversation.user1_id == user.id,
-            Conversation.user2_id == user.id
-        )
-    ).all()
-    if conversations:
-        dependencies['dependencies']['conversations'] = {
-            'count': len(conversations),
-            'items': [
-                {
-                    'id': conversation.id,
-                    'other_user': conversation.get_other_user(user.id).get_full_name(),
-                    'created_at': conversation.created_at.strftime('%Y-%m-%d'),
-                    'message_count': len(conversation.messages)
-                } for conversation in conversations[:5]  # Show only first 5
-            ]
-        }
-    
-    # Check for uploaded attachments
-    attachments = Attachment.query.filter_by(uploaded_by=user.id).all()
-    if attachments:
-        dependencies['dependencies']['attachments'] = {
-            'count': len(attachments),
-            'items': [
-                {
-                    'id': attachment.id,
-                    'filename': attachment.original_filename,
-                    'file_type': attachment.file_type,
-                    'created_at': attachment.created_at.strftime('%Y-%m-%d')
-                } for attachment in attachments[:5]  # Show only first 5
-            ]
-        }
-    
-    return jsonify(dependencies)
-
-@admin_bp.route('/users/<int:user_id>/delete', methods=['POST'])
-@login_required
-def delete_user(user_id):
-    """Delete a user and all associated data"""
-    if current_user.user_type != 'administrator':
-        return jsonify({'error': 'Access denied'}), 403
-    
-    user = User.query.get_or_404(user_id)
-    
-    # Prevent deletion of the last administrator
-    if user.user_type == 'administrator':
-        admin_count = User.query.filter_by(user_type='administrator').count()
-        if admin_count <= 1:
-            return jsonify({'error': 'Cannot delete the last administrator'}), 400
-    
-    # Prevent self-deletion
-    if user.id == current_user.id:
-        return jsonify({'error': 'You cannot delete your own account'}), 400
-    
     try:
-        user_name = user.get_full_name()
-        
-        # Delete associated data in the correct order to avoid foreign key constraints
-        
-        # 1. Delete chat-related data first (most dependent)
-        # Delete attachments uploaded by this user
-        attachments = Attachment.query.filter_by(uploaded_by=user.id).all()
-        for attachment in attachments:
-            # Delete the physical file if it exists
-            try:
-                if os.path.exists(attachment.file_path):
-                    os.remove(attachment.file_path)
-            except:
-                pass  # Continue even if file deletion fails
-            db.session.delete(attachment)
-        
-        # Delete conversations where this user is involved
-        # This will cascade delete all messages in those conversations
-        conversations = Conversation.query.filter(
-            db.or_(
-                Conversation.user1_id == user.id,
-                Conversation.user2_id == user.id
-            )
-        ).all()
-        for conversation in conversations:
-            db.session.delete(conversation)
-        
-        # 2. Delete children (if parent) - this will cascade to assessments
+        if current_user.user_type != 'administrator':
+            return jsonify({'error': 'Access denied'}), 403
+
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+
+        if user.user_type == 'administrator':
+            admin_count = User.query.filter_by(user_type='administrator').count()
+            if admin_count <= 1:
+                return jsonify({
+                    'error': 'Cannot delete the last administrator',
+                    'can_delete': False
+                }), 400
+
+        dependencies = {
+            'user_info': {
+                'id': user.id,
+                'name': f"{user.first_name} {user.last_name}",
+                'email': user.email,
+                'user_type': user.user_type,
+                'created_at': user.created_at.strftime('%Y-%m-%d'),
+                'is_active': user.is_active
+            },
+            'can_delete': True,
+            'dependencies': {}
+        }
+
+        # ✅ Parent: Children
         if user.user_type == 'parent':
             children = Child.query.filter_by(guardian_id=user.id).all()
-            for child in children:
-                # Delete assessments for this child
-                Assessment.query.filter_by(child_id=child.id).delete()
-                db.session.delete(child)
-        
-        # 3. Delete assessments created by this user (if teacher)
+            if children:
+                dependencies['dependencies']['children'] = {
+                    'count': len(children),
+                    'items': [
+                        {
+                            'id': child.id,
+                            'name': f"{child.first_name} {child.last_name}",
+                            
+                            'created_at': child.created_at.strftime('%Y-%m-%d')
+                        } for child in children
+                    ]
+                }
+
+        # ✅ Parent: Complaints
+        complaints = Complaint.query.filter_by(parent_id=user.id).all()
+        if complaints:
+            dependencies['dependencies']['complaints'] = {
+                'count': len(complaints),
+                'pending': len([c for c in complaints if c.status == 'pending']),
+                'resolved': len([c for c in complaints if c.status == 'resolved']),
+                'items': [
+                    {
+                        'id': c.id,
+                        'subject': c.subject,
+                        'status': c.status,
+                        'reported_date': c.reported_date.strftime('%Y-%m-%d')
+                    } for c in complaints[:5]
+                ]
+            }
+
+        # ✅ Teacher: Assessments
         if user.user_type == 'teacher':
-            Assessment.query.filter_by(assessor_id=user.id).delete()
-        
-        # 4. Delete complaints
-        Complaint.query.filter_by(parent_id=user.id).delete()
-        
-        # 5. Delete announcements
-        Announcement.query.filter_by(sender_id=user.id).delete()
-       
-        
-        # 7. Finally, delete the user
-        db.session.delete(user)
+            assessments = Assessment.query.filter_by(assessor_id=user.id).all()
+            if assessments:
+                dependencies['dependencies']['assessments'] = {
+                    'count': len(assessments),
+                    'items': [
+                        {
+                            'id': a.id,
+                            'status': a.status,
+                            'child_name': f"{a.child.first_name} {a.child.last_name}" if a.child else 'Unknown',
+                            'created_at': a.created_at.strftime('%Y-%m-%d')
+                        } for a in assessments[:5]
+                    ]
+                }
+
+        return jsonify(dependencies)
+
+    except Exception as e:
+        current_app.logger.error("Dependency check failed", exc_info=True)
+        return jsonify({'error': 'An error occurred while checking dependencies. Please try again.'}), 500
+            
+@admin_bp.route('/children/<int:child_id>')
+@login_required
+def view_child(child_id):
+    """
+    Admin view of a single child's detailed profile.
+    """
+    child = Child.query.get_or_404(child_id)
+    guardian = User.query.get(child.guardian_id) if child.guardian_id else None
+    return render_template('admin/view_child.html', child=child, guardian=guardian)
+   
+
+@admin_bp.route('/children/<int:child_id>/delete', methods=['POST'])
+@login_required
+def delete_child(child_id):
+    """
+    Admin deletes a child record (no dependencies assumed).
+    """
+    if current_user.user_type != 'administrator':
+        flash("Access denied", "danger")
+        return redirect(url_for('admin.children'))
+
+    child = Child.query.get_or_404(child_id)
+
+    try:
+        db.session.delete(child)
         db.session.commit()
-        
-        return jsonify({
-            'success': True, 
-            'message': f'User {user_name} and all associated data have been permanently deleted'
-        })
-        
+        flash(f"Child with ID {child_id} has been deleted successfully.", "success")
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': f'Failed to delete user: {str(e)}'}), 500
+        flash(f"Failed to delete child with ID {child_id}: {str(e)}", "danger")
+
+    return redirect(url_for('admin.children'))
+
+
+
 
 @admin_bp.route('/complaints')
 @login_required
@@ -509,7 +472,70 @@ def children():
         return redirect(url_for('main.index'))
     
     children = Child.query.order_by(Child.created_at.desc()).all()
-    return render_template('admin/children.html', children=children)
+    # Get filter parameters
+    search_query = request.args.get('search', '')
+    gender_filter = request.args.get('gender', '')
+    age_min = request.args.get('age_min', '')
+    age_max = request.args.get('age_max', '')
+    sort_by = request.args.get('sort_by', 'created_at')
+    sort_order = request.args.get('sort_order', 'desc')
+    
+    # Base query
+    query = Child.query
+    
+    # Apply filters
+    if search_query:
+        query = query.filter(
+            db.or_(
+                Child.first_name.ilike(f'%{search_query}%'),
+                Child.last_name.ilike(f'%{search_query}%')
+            )
+        )
+    
+    if gender_filter:
+        query = query.filter(Child.gender == gender_filter)
+    
+    # Apply sorting
+    if sort_by == 'name':
+        if sort_order == 'asc':
+            query = query.order_by(Child.first_name.asc(), Child.last_name.asc())
+        else:
+            query = query.order_by(Child.first_name.desc(), Child.last_name.desc())
+    elif sort_by == 'age':
+        if sort_order == 'asc':
+            query = query.order_by(Child.date_of_birth.desc())  # Younger first
+        else:
+            query = query.order_by(Child.date_of_birth.asc())   # Older first
+    else:  # Default to created_at
+        if sort_order == 'asc':
+            query = query.order_by(Child.created_at.asc())
+        else:
+            query = query.order_by(Child.created_at.desc())
+    
+    children = query.all()
+    
+    # Apply age filtering after query (can't filter by calculated age in SQL)
+    if age_min or age_max:
+        filtered_children = []
+        for child in children:
+            age_months = child.get_age_in_months()
+            if age_min and age_months < int(age_min):
+                continue
+            if age_max and age_months > int(age_max):
+                continue
+            filtered_children.append(child)
+        children = filtered_children
+    
+    return render_template('admin/childrens.html', 
+                          children=children,
+                          filters={
+                              'search': search_query,
+                              'gender': gender_filter,
+                              'age_min': age_min,
+                              'age_max': age_max,
+                              'sort_by': sort_by,
+                              'sort_order': sort_order
+                          })
 
 # Reports Routes
 @admin_bp.route('/reports')
@@ -707,6 +733,86 @@ def users_report():
                              'user_type': user_type_filter,
                              'status': status_filter
                          })
+@admin_bp.route('/reports/activities')
+@login_required
+def activities_report():
+    if current_user.user_type != 'administrator':
+        flash('Access denied', 'error')
+        return redirect(url_for('main.index'))
+
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    search_query = request.args.get('search_query')
+
+    start_date_obj = None
+    end_date_obj = None
+
+    if start_date:
+        try:
+            start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
+        except ValueError:
+            pass
+
+    if end_date:
+        try:
+            end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
+        except ValueError:
+            pass
+
+    report_data = report_generator.get_activities_data(
+        start_date=start_date_obj,
+        end_date=end_date_obj,
+        search_query=search_query
+    )
+
+    return render_template('admin/reports/activities.html', 
+                         report_data=report_data,
+                         filters={
+                             'start_date': start_date,
+                             'end_date': end_date,
+                             'search': search_query
+                         })
+
+@admin_bp.route('/reports/assessments')
+@login_required
+def assessments_report():
+    if current_user.user_type != 'administrator':
+        flash('Access denied', 'error')
+        return redirect(url_for('main.index'))
+
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    search_query = request.args.get('search')
+
+    start_date_obj = None
+    end_date_obj = None
+
+    if start_date:
+        try:
+            start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
+        except ValueError:
+            pass
+
+    if end_date:
+        try:
+            end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
+        except ValueError:
+            pass
+
+    report_data = report_generator.get_assessments_data(
+        start_date=start_date_obj,
+        end_date=end_date_obj,
+        search_query=search_query
+    )
+
+    return render_template('admin/reports/assessments.html', 
+                         report_data=report_data,
+                         filters={
+                             'start_date': start_date,
+                             'end_date': end_date,
+                             'search': search_query
+                         })
+
 
 @admin_bp.route('/reports/system')
 @login_required
@@ -762,35 +868,34 @@ def system_report():
 @admin_bp.route('/reports/<report_type>/export/<format>')
 @login_required
 def export_report(report_type, format):
-    """Export report in specified format"""
     if current_user.user_type != 'administrator':
         return jsonify({'error': 'Access denied'}), 403
-    
-    # Get filter parameters
+
+    # Common filter inputs
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
     status_filter = request.args.get('status')
     type_filter = request.args.get('type')
     user_type_filter = request.args.get('user_type')
     search_query = request.args.get('search')
-    
-    # Convert date strings to datetime objects
+
+    # Convert string dates to datetime objects
     start_date_obj = None
     end_date_obj = None
-    
+
     if start_date:
         try:
             start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
         except ValueError:
             pass
-    
+
     if end_date:
         try:
             end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
         except ValueError:
             pass
-    
-    # Generate report data based on type
+
+    # Get filtered data per report type
     if report_type == 'complaints':
         data = report_generator.get_complaints_data(
             start_date=start_date_obj,
@@ -798,6 +903,7 @@ def export_report(report_type, format):
             status_filter=status_filter,
             search_query=search_query
         )
+
     elif report_type == 'announcements':
         data = report_generator.get_announcements_data(
             start_date=start_date_obj,
@@ -805,6 +911,7 @@ def export_report(report_type, format):
             type_filter=type_filter,
             search_query=search_query
         )
+
     elif report_type == 'users':
         data = report_generator.get_users_data(
             start_date=start_date_obj,
@@ -812,42 +919,64 @@ def export_report(report_type, format):
             user_type_filter=user_type_filter,
             status_filter=status_filter
         )
+
     elif report_type == 'system':
         data = report_generator.get_system_performance_data(
             start_date=start_date_obj,
             end_date=end_date_obj
         )
+
+    elif report_type == 'activities':
+        data = report_generator.get_activities_data(
+            start_date=start_date_obj,
+            end_date=end_date_obj,
+            search_query=search_query
+        )
+
+
+
+    elif report_type == 'assessments':
+        data = report_generator.get_assessments_data(
+            start_date=start_date_obj,
+            end_date=end_date_obj,
+            search_query=search_query
+        )
+
     else:
         return jsonify({'error': 'Invalid report type'}), 400
-    
-    # Generate filename
+
+    # Filename & timestamp
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     filename = f"{report_type}_report_{timestamp}"
-    
-    # Export based on format
+
+    # Export format: CSV
     if format == 'csv':
         content = report_generator.export_to_csv(data, filename, report_type)
         response = make_response(content)
         response.headers['Content-Type'] = 'text/csv'
         response.headers['Content-Disposition'] = f'attachment; filename={filename}.csv'
         return response
-    
+
+    # Export format: Excel
     elif format == 'xlsx':
         content = report_generator.export_to_excel(data, filename, report_type)
         response = make_response(content)
         response.headers['Content-Type'] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         response.headers['Content-Disposition'] = f'attachment; filename={filename}.xlsx'
         return response
-    
+
+    # Export format: PDF
     elif format == 'pdf':
-        content = report_generator.export_to_pdf(data, filename, report_type)
+        content = report_generator.export_to_pdf(data, report_type)
         response = make_response(content)
         response.headers['Content-Type'] = 'application/pdf'
         response.headers['Content-Disposition'] = f'attachment; filename={filename}.pdf'
         return response
-    
+
     else:
         return jsonify({'error': 'Invalid export format'}), 400
+
+
 
 # API routes for AJAX requests
 @admin_bp.route('/api/announcements')

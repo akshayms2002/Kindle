@@ -1,7 +1,7 @@
 import pandas as pd
 from datetime import datetime, timedelta
 from sqlalchemy import func, and_, or_
-from models import db, User, Child, Complaint, Announcement
+from models import Activity, ActivityLog, Assessment, SkillDomain, db, User, Child, Complaint, Announcement
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
@@ -41,6 +41,77 @@ class ReportGenerator:
             spaceAfter=12,
             textColor=colors.HexColor('#4f46e5')
         )
+    def get_activities_data(self, start_date=None, end_date=None, search_query=None):
+    # Filter activities by search query
+        activities_query = Activity.query
+        if search_query:
+            activities_query = activities_query.filter(Activity.activity_name.ilike(f"%{search_query}%"))
+        activities = activities_query.all()
+
+        # Compute activity usage
+        total_activities = len(activities)
+        activity_usage = {a.activity_name: a.implementation_count for a in activities}
+        top_activities = sorted(activities, key=lambda a: a.implementation_count, reverse=True)[:10]
+
+        # Filter logs based on filtered activities
+        logs_query = db.session.query(
+            ActivityLog.id,
+            ActivityLog.timestamp,
+            ActivityLog.teacher_id,
+            Activity.id.label("activity_id"),
+            Activity.activity_name,
+            Activity.implementation_count,
+            SkillDomain.name.label("skill_domain_name")
+        ).join(Activity, ActivityLog.activity_id == Activity.id
+        ).join(SkillDomain, Activity.skill_domain_id == SkillDomain.id)
+
+        # Apply filters
+        if search_query:
+            logs_query = logs_query.filter(Activity.activity_name.ilike(f"%{search_query}%"))
+        if start_date:
+            logs_query = logs_query.filter(ActivityLog.timestamp >= start_date)
+        if end_date:
+            logs_query = logs_query.filter(ActivityLog.timestamp <= end_date)
+
+        logs = logs_query.order_by(ActivityLog.timestamp.desc()).all()  # <-- descending
+
+        return {
+            'total_activities': total_activities,
+            'activity_usage': activity_usage,
+            'top_activities': top_activities,
+            'logs': logs,
+            'activities_list': activities
+        }
+
+
+    def get_assessments_data(self, start_date=None, end_date=None, search_query=None, domain_filter=None, child_id=None):
+        query = Assessment.query
+
+        if start_date:
+            query = query.filter(Assessment.date >= start_date)
+        if end_date:
+            query = query.filter(Assessment.date <= end_date)
+        if search_query:
+            query = query.filter(Assessment.domain.ilike(f'%{search_query}%'))
+        if domain_filter:
+            query = query.filter(Assessment.domain == domain_filter)
+        if child_id:
+            query = query.filter(Assessment.child_id == child_id)
+
+        assessments = query.all()
+        total_assessments = len(assessments)
+
+        domain_scores = {}
+        for a in assessments:
+            domain_scores.setdefault(a.domain, []).append(a.score)
+        domain_averages = {k: round(sum(v)/len(v), 2) for k, v in domain_scores.items()}
+
+        return {
+            'total_assessments': total_assessments,
+            'domain_averages': domain_averages,
+            'assessments_list': assessments
+        }
+
 
     def get_complaints_data(self, start_date=None, end_date=None, status_filter=None, search_query=None):
         """Generate complaints report data"""
@@ -209,56 +280,6 @@ class ReportGenerator:
             'activity_rate': round((recent_logins / total_users * 100), 1) if total_users > 0 else 0
         }
 
-    def get_system_performance_data(self, start_date=None, end_date=None):
-        """Generate system performance metrics (limited to database-derived metrics)"""
-        # Database activity metrics
-        total_complaints = Complaint.query.count()
-        total_announcements = Announcement.query.count()
-        total_enquiries = Enquiry.query.count()
-        total_users = User.query.count()
-        
-        # Recent activity (last 30 days)
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-        recent_complaints = Complaint.query.filter(Complaint.reported_date >= thirty_days_ago).count()
-        recent_announcements = Announcement.query.filter(Announcement.publish_date >= thirty_days_ago).count()
-        recent_enquiries = Enquiry.query.filter(Enquiry.enquiry_date >= thirty_days_ago).count()
-        
-        # Daily activity for the last 30 days
-        daily_activity = {}
-        for i in range(30):
-            date = datetime.utcnow() - timedelta(days=i)
-            date_str = date.strftime('%Y-%m-%d')
-            
-            complaints_count = Complaint.query.filter(
-                func.date(Complaint.reported_date) == date.date()
-            ).count()
-            
-            announcements_count = Announcement.query.filter(
-                func.date(Announcement.publish_date) == date.date()
-            ).count()
-            
-            enquiries_count = Enquiry.query.filter(
-                func.date(Enquiry.enquiry_date) == date.date()
-            ).count()
-            
-            daily_activity[date_str] = {
-                'complaints': complaints_count,
-                'announcements': announcements_count,
-                'enquiries': enquiries_count,
-                'total': complaints_count + announcements_count + enquiries_count
-            }
-        
-        return {
-            'total_database_records': total_complaints + total_announcements + total_enquiries + total_users,
-            'recent_activity': {
-                'complaints': recent_complaints,
-                'announcements': recent_announcements,
-                'enquiries': recent_enquiries
-            },
-            'daily_activity': daily_activity,
-            'system_health': 'Good',  # Simplified metric
-            'uptime_estimate': '99.5%'  # Placeholder metric
-        }
 
     def generate_chart_base64(self, data, chart_type='bar', title='Chart'):
         """Generate a base64 encoded chart image"""
@@ -366,6 +387,34 @@ class ReportGenerator:
                     user.created_at.strftime('%Y-%m-%d'),
                     user.last_login.strftime('%Y-%m-%d') if user.last_login else 'Never'
                 ])
+        elif report_type == 'activities':
+            writer.writerow(['Summary'])
+            writer.writerow(['Total Activities', data['total_activities']])
+            writer.writerow([])
+            writer.writerow(['Detailed Activities'])
+            writer.writerow(['ID', 'Name', 'Implementation Count'])
+            for a in data['activities_list']:
+                writer.writerow([a.id, a.activity_name, a.implementation_count])
+            writer.writerow([])
+            writer.writerow(['Recent Logs'])
+            writer.writerow(['Log ID', 'Activity ID', 'Activity Name', 'Skill Domain', 'Teacher ID', 'Timestamp'])
+            for log in data['logs']:
+                writer.writerow([log.id, log.activity_id, log.activity_name, log.skill_domain_name, log.teacher_id, log.timestamp.strftime('%Y-%m-%d %H:%M')])
+
+        elif report_type == 'assessments':
+            writer.writerow(['Summary'])
+            writer.writerow(['Total Assessments', data['total_assessments']])
+            writer.writerow([])
+            writer.writerow(['Domain Averages'])
+            writer.writerow(['Domain', 'Average Score'])
+            for domain, avg in data['domain_averages'].items():
+                writer.writerow([domain, avg])
+            writer.writerow([])
+            writer.writerow(['Detailed Assessments'])
+            writer.writerow(['ID', 'Child ID', 'Domain', 'Score', 'Date'])
+            for a in data['assessments_list']:
+                writer.writerow([a.id, a.child_id, a.domain, a.score, a.date.strftime('%Y-%m-%d')])
+    
         
         output.seek(0)
         return output.getvalue()
@@ -429,9 +478,167 @@ class ReportGenerator:
                 ws[f'D{row}'] = complaint.reported_date.strftime('%Y-%m-%d')
                 ws[f'E{row}'] = complaint.parent.get_full_name() if complaint.parent else 'Unknown'
                 row += 1
-        
-        # Similar implementations for other report types...
-        
+
+        elif report_type == 'announcements':
+            # Summary section
+            ws[f'A{row}'] = 'Summary'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+
+            summary_data = [
+                ['Total Announcements', data['total_announcements']],
+                ['Published', data['status_breakdown']['published']],
+                ['Draft', data['status_breakdown']['draft']],
+                ['Urgent', data['urgent_count']],
+                ['Publish Rate (%)', data['publish_rate']]
+            ]
+
+            for item in summary_data:
+                ws[f'A{row}'] = item[0]
+                ws[f'B{row}'] = item[1]
+                row += 1
+
+            row += 2
+
+            # Detailed data
+            ws[f'A{row}'] = 'Detailed Announcements'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+
+            headers = ['ID', 'Title', 'Type', 'Status', 'Urgent', 'Published Date', 'Sender']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = header_font
+                cell.fill = header_fill
+            row += 1
+
+            for ann in data['announcements_list']:
+                ws[f'A{row}'] = ann.id
+                ws[f'B{row}'] = ann.title
+                ws[f'C{row}'] = ann.announcement_type
+                ws[f'D{row}'] = 'Published' if ann.is_active else 'Draft'
+                ws[f'E{row}'] = 'Yes' if ann.is_urgent else 'No'
+                ws[f'F{row}'] = ann.publish_date.strftime('%Y-%m-%d') if ann.publish_date else 'N/A'
+                ws[f'G{row}'] = ann.sender.get_full_name() if ann.sender else 'Unknown'
+                row += 1
+                
+        elif report_type == 'users':
+            # Summary section
+            ws[f'A{row}'] = 'Summary'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+
+            summary_data = [
+                ['Total Users', data['total_users']],
+                ['Active Users', data['active_users']],
+                ['Inactive Users', data['inactive_users']],
+                ['Recent Logins (30 days)', data['recent_logins']],
+                ['Activity Rate (%)', data['activity_rate']]
+            ]
+
+            for item in summary_data:
+                ws[f'A{row}'] = item[0]
+                ws[f'B{row}'] = item[1]
+                row += 1
+
+            row += 2
+
+            # Detailed data
+            ws[f'A{row}'] = 'Detailed Users'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+
+            headers = ['ID', 'Name', 'Email', 'Type', 'Status', 'Created Date', 'Last Login']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = header_font
+                cell.fill = header_fill
+                cell.alignment = Alignment(horizontal="center")
+            row += 1
+
+            for user in data['users_list']:
+                ws[f'A{row}'] = user.id
+                ws[f'B{row}'] = user.get_full_name()
+                ws[f'C{row}'] = user.email
+                ws[f'D{row}'] = user.user_type
+                ws[f'E{row}'] = 'Active' if user.is_active else 'Inactive'
+                ws[f'F{row}'] = user.created_at.strftime('%Y-%m-%d')
+                ws[f'G{row}'] = user.last_login.strftime('%Y-%m-%d') if user.last_login else 'Never'
+                row += 1
+        elif report_type == 'activities':
+            ws[f'A{row}'] = 'Summary'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            ws[f'A{row}'] = 'Total Activities'
+            ws[f'B{row}'] = data['total_activities']
+            row += 2
+            ws[f'A{row}'] = 'Detailed Activities'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            headers = ['ID', 'Name', 'Implementation Count']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = header_font
+                cell.fill = header_fill
+            row += 1
+            for a in data['activities_list']:
+                ws[f'A{row}'] = a.id
+                ws[f'B{row}'] = a.activity_name
+                ws[f'C{row}'] = a.implementation_count
+                row += 1
+            row += 2
+            ws[f'A{row}'] = 'Recent Logs'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            headers = ['Log ID', 'Activity ID', 'Activity Name', 'Skill Domain', 'Teacher ID', 'Timestamp']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = header_font
+                cell.fill = header_fill
+            row += 1
+            for log in data['logs']:
+                ws[f'A{row}'] = log.id
+                ws[f'B{row}'] = log.activity_id
+                ws[f'C{row}'] = log.activity_name
+                ws[f'D{row}'] = log.skill_domain_name
+                ws[f'E{row}'] = log.teacher_id
+                ws[f'F{row}'] = log.timestamp.strftime('%Y-%m-%d %H:%M')
+                row += 1
+
+        elif report_type == 'assessments':
+            ws[f'A{row}'] = 'Summary'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            ws[f'A{row}'] = 'Total Assessments'
+            ws[f'B{row}'] = data['total_assessments']
+            row += 2
+            ws[f'A{row}'] = 'Domain Averages'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            ws[f'A{row}'] = 'Domain'
+            ws[f'B{row}'] = 'Average Score'
+            row += 1
+            for domain, avg in data['domain_averages'].items():
+                ws[f'A{row}'] = domain
+                ws[f'B{row}'] = avg
+                row += 1
+            row += 1
+            ws[f'A{row}'] = 'Detailed Assessments'
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            headers = ['ID', 'Child ID', 'Domain', 'Score', 'Date']
+            for col, header in enumerate(headers, 1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = header_font
+                cell.fill = header_fill
+            row += 1
+            for a in data['assessments_list']:
+                ws[f'A{row}'] = a.id
+                ws[f'B{row}'] = a.child_id
+                ws[f'C{row}'] = a.domain
+                ws[f'D{row}'] = a.score
+                ws[f'E{row}'] = a.date.strftime('%Y-%m-%d')
+                row += 1
         # Auto-adjust column widths
         for column in ws.columns:
             max_length = 0
@@ -451,26 +658,26 @@ class ReportGenerator:
         output.seek(0)
         return output.getvalue()
 
-    def export_to_pdf(self, data, filename, report_type):
+    def export_to_pdf(self, data, report_type):
         """Export report data to PDF format"""
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=A4)
         story = []
-        
+
         # Title
         title = Paragraph(f'{report_type.title()} Report', self.title_style)
         story.append(title)
-        
+
         # Generation date
         date_para = Paragraph(f'Generated on: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}', self.styles['Normal'])
         story.append(date_para)
         story.append(Spacer(1, 20))
-        
+
         if report_type == 'complaints':
             # Executive Summary
             summary_heading = Paragraph('Executive Summary', self.heading_style)
             story.append(summary_heading)
-            
+
             summary_text = f"""
             This report provides a comprehensive analysis of complaint management activities. 
             A total of {data['total_complaints']} complaints were analyzed, with a resolution rate of {data['resolution_rate']}%. 
@@ -478,7 +685,7 @@ class ReportGenerator:
             """
             story.append(Paragraph(summary_text, self.styles['Normal']))
             story.append(Spacer(1, 20))
-            
+
             # Summary table
             summary_data = [
                 ['Metric', 'Value'],
@@ -489,7 +696,7 @@ class ReportGenerator:
                 ['Average Resolution Time (days)', str(data['avg_resolution_time'])],
                 ['Resolution Rate (%)', str(data['resolution_rate'])]
             ]
-            
+
             summary_table = Table(summary_data)
             summary_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
@@ -503,11 +710,11 @@ class ReportGenerator:
             ]))
             story.append(summary_table)
             story.append(Spacer(1, 20))
-            
+
             # Detailed complaints table (first 20 records)
             details_heading = Paragraph('Detailed Complaints (Top 20)', self.heading_style)
             story.append(details_heading)
-            
+
             details_data = [['ID', 'Subject', 'Status', 'Date', 'Parent']]
             for complaint in data['complaints_list'][:20]:
                 details_data.append([
@@ -517,7 +724,7 @@ class ReportGenerator:
                     complaint.reported_date.strftime('%Y-%m-%d'),
                     complaint.parent.get_full_name()[:20] if complaint.parent else 'Unknown'
                 ])
-            
+
             details_table = Table(details_data)
             details_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
@@ -531,7 +738,188 @@ class ReportGenerator:
                 ('GRID', (0, 0), (-1, -1), 1, colors.black)
             ]))
             story.append(details_table)
-        
+
+        elif report_type == 'announcements':
+            summary_heading = Paragraph('Executive Summary', self.heading_style)
+            story.append(summary_heading)
+
+            summary_text = f"""
+            This report analyzes {data['total_announcements']} announcements with a publish rate of {data['publish_rate']}%.
+            """
+            story.append(Paragraph(summary_text, self.styles['Normal']))
+            story.append(Spacer(1, 20))
+
+            summary_data = [
+                ['Metric', 'Value'],
+                ['Total Announcements', str(data['total_announcements'])],
+                ['Published', str(data['status_breakdown']['published'])],
+                ['Draft', str(data['status_breakdown']['draft'])],
+                ['Urgent', str(data['urgent_count'])],
+                ['Publish Rate (%)', str(data['publish_rate'])]
+            ]
+
+            summary_table = Table(summary_data)
+            summary_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 12),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(summary_table)
+            story.append(Spacer(1, 20))
+
+            details_heading = Paragraph('Detailed Announcements (Top 20)', self.heading_style)
+            story.append(details_heading)
+
+            details_data = [['ID', 'Title', 'Type', 'Status', 'Urgent', 'Date', 'Sender']]
+            for ann in data['announcements_list'][:20]:
+                details_data.append([
+                    str(ann.id),
+                    ann.title[:25] + '...' if len(ann.title) > 25 else ann.title,
+                    ann.announcement_type.title(),
+                    'Published' if ann.is_active else 'Draft',
+                    'Yes' if ann.is_urgent else 'No',
+                    ann.publish_date.strftime('%Y-%m-%d') if ann.publish_date else 'N/A',
+                    ann.sender.get_full_name() if ann.sender else 'Unknown'
+                ])
+
+            details_table = Table(details_data)
+            details_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 10),
+                ('FONTSIZE', (0, 1), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(details_table)
+            
+        elif report_type == 'users':
+            summary_heading = Paragraph('Executive Summary', self.heading_style)
+            story.append(summary_heading)
+            summary_text = f"""
+            This report summarizes user registrations, logins, and activity levels.
+            Total users: {data['total_users']}, with an activity rate of {data['activity_rate']}%.
+            """
+            story.append(Paragraph(summary_text, self.styles['Normal']))
+            story.append(Spacer(1, 20))
+
+            summary_data = [
+                ['Metric', 'Value'],
+                ['Total Users', str(data['total_users'])],
+                ['Active Users', str(data['active_users'])],
+                ['Inactive Users', str(data['inactive_users'])],
+                ['Recent Logins (30 days)', str(data['recent_logins'])],
+                ['Activity Rate (%)', str(data['activity_rate'])]
+            ]
+
+            summary_table = Table(summary_data)
+            summary_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 12),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(summary_table)
+            story.append(Spacer(1, 20))
+
+            details_heading = Paragraph('Detailed Users (Top 20)', self.heading_style)
+            story.append(details_heading)
+
+            details_data = [['ID', 'Name', 'Email', 'Type', 'Status', 'Created Date', 'Last Login']]
+            for user in data['users_list'][:20]:
+                details_data.append([
+                    str(user.id),
+                    user.get_full_name(),
+                    user.email,
+                    user.user_type,
+                    'Active' if user.is_active else 'Inactive',
+                    user.created_at.strftime('%Y-%m-%d'),
+                    user.last_login.strftime('%Y-%m-%d') if user.last_login else 'Never'
+                ])
+
+            details_table = Table(details_data)
+            details_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 10),
+                ('FONTSIZE', (0, 1), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(details_table)
+
+        elif report_type == 'activities':
+            story.append(Paragraph("Summary", self.heading_style))
+            summary_data = [["Total Activities", data['total_activities']]]
+            story.append(Table(summary_data, hAlign='LEFT'))
+            story.append(Spacer(1, 0.2 * inch))
+
+            story.append(Paragraph("Detailed Activities", self.heading_style))
+            activity_table_data = [["ID", "Name", "Implementation Count"]] + [[a.id, a.activity_name, a.implementation_count] for a in data['activities_list']]
+            table = Table(activity_table_data)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(table)
+            story.append(PageBreak())
+
+            story.append(Paragraph("Recent Logs", self.heading_style))
+            logs_table_data = [["Log ID", "Activity ID", "Activity Name", "Skill Domain", "Teacher ID", "Timestamp"]] + [
+                [log.id, log.activity_id, log.activity_name, log.skill_domain_name, log.teacher_id, log.timestamp.strftime('%Y-%m-%d %H:%M')] for log in data['logs']
+            ]
+            logs_table = Table(logs_table_data)
+            logs_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.lightblue),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
+            ]))
+            story.append(logs_table)
+
+        elif report_type == 'assessments':
+            story.append(Paragraph("Summary", self.heading_style))
+            summary_data = [["Total Assessments", data['total_assessments']]]
+            story.append(Table(summary_data, hAlign='LEFT'))
+            story.append(Spacer(1, 0.2 * inch))
+
+            story.append(Paragraph("Domain Averages", self.heading_style))
+            averages_table_data = [["Domain", "Average Score"]] + [[domain, avg] for domain, avg in data['domain_averages'].items()]
+            table = Table(averages_table_data)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.lavender),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(table)
+            story.append(PageBreak())
+
+            story.append(Paragraph("Detailed Assessments", self.heading_style))
+            details_data = [["ID", "Child ID", "Domain", "Score", "Date"]] + [
+                [a.id, a.child_id, a.domain, a.score, a.date.strftime('%Y-%m-%d')] for a in data['assessments_list']
+            ]
+            table = Table(details_data)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
+            ]))
+            story.append(table)
+
+            story.append(Spacer(1, 10))
+            story.append(Paragraph("PDF export for this report type is not yet implemented.", self.styles['Normal']))
+
         # Build PDF
         doc.build(story)
         buffer.seek(0)

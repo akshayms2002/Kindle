@@ -103,9 +103,10 @@ def register_parent():
     return render_template('auth/register_parent.html', form=form)
 
 @auth_bp.route('/register/teacher', methods=['GET', 'POST'])
+@login_required
 def register_teacher():
     """Teacher registration"""
-    if current_user.is_authenticated:
+    if current_user.is_authenticated and current_user.user_type != 'administrator':
         return redirect(url_for('main.index'))
     
     form = TeacherRegistrationForm()
@@ -129,20 +130,21 @@ def register_teacher():
             
             logger.info(f'New teacher registered: {user.email}')
             
-            flash('Registration successful! You can now log in.', 'success')
-            return redirect(url_for('auth.login'))
+            flash('Teacher Registration successful! You can now log in.', 'success')
+            return redirect(url_for('admin.users'))
             
         except Exception as e:
             db.session.rollback()
             logger.error(f'Registration error for {form.email.data}: {str(e)}')
             flash('An error occurred during registration. Please try again.', 'error')
     
-    return render_template('auth/register_teacher.html', form=form)
+    return render_template('admin/register_teacher.html', form=form)
 
 @auth_bp.route('/register/administrator', methods=['GET', 'POST'])
+@login_required
 def register_administrator():
     """Administrator registration"""
-    if current_user.is_authenticated:
+    if current_user.is_authenticated and current_user.user_type != 'administrator':
         return redirect(url_for('main.index'))
     
     form = AdministratorRegistrationForm()
@@ -167,14 +169,14 @@ def register_administrator():
             logger.info(f'New administrator registered: {user.email}')
             
             flash('Administrator registration successful! You can now log in with full system access.', 'success')
-            return redirect(url_for('auth.login'))
+            return redirect(url_for('admin.dashboard'))
             
         except Exception as e:
             db.session.rollback()
             logger.error(f'Administrator registration error for {form.email.data}: {str(e)}')
             flash('An error occurred during registration. Please try again.', 'error')
-    
-    return render_template('auth/register_administrator.html', form=form)
+
+    return render_template('admin/register_administrator.html', form=form)
 
 @auth_bp.route('/logout')
 @login_required

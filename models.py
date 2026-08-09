@@ -32,7 +32,7 @@ class User(UserMixin, db.Model):
 	assessments_created = db.relationship('Assessment', backref='assessor', lazy=True, foreign_keys='Assessment.assessor_id')
 	complaints = db.relationship('Complaint', backref='parent', lazy=True, foreign_keys='Complaint.parent_id')
 	announcements_created = db.relationship('Announcement', backref='sender', lazy=True, foreign_keys='Announcement.sender_id')
-	enquiries = db.relationship('Enquiry', backref='sender', lazy=True, foreign_keys='Enquiry.sender_id')
+	# enquiries = db.relationship('Enquiry', backref='sender', lazy=True, foreign_keys='Enquiry.sender_id')
 	activity_logs = db.relationship('ActivityLog', backref='teacher', lazy=True, foreign_keys='ActivityLog.teacher_id')
 
 
@@ -70,7 +70,7 @@ class Child(db.Model):
 	gender = db.Column(db.Enum('male', 'female'), nullable=True)
 	guardian_email=db.Column(db.String(120), nullable=False, index=True)
 	image = db.Column(db.String(255), nullable=True)
-	category = db.Column(db.Integer, nullable=True)
+	category = db.Column(db.Integer, nullable=False, default=0)
 	# assessment_status = db.Column(db.Enum('pending', 'recorded'), default='pending')
 	# Parent relationship
 	guardian_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -86,7 +86,7 @@ class Child(db.Model):
 
 	# Relationships
 	assessments = db.relationship('Assessment', backref='child', lazy=True)
-	analytics_results = db.relationship('ChildAnalyticsResult', backref='child', lazy=True)
+	# analytics_results = db.relationship('ChildAnalyticsResult', backref='child', lazy=True)
 
 	def get_age_in_months(self):
 		"""Calculate age in months from date of birth"""
@@ -103,6 +103,12 @@ class Child(db.Model):
 		return f"{self.first_name} {self.last_name}"
 
 	def to_dict(self):
+		category_map = {
+			0: 'Not Assessed',
+			1: 'Good',
+			2: 'Medium',
+			3: 'Bad'
+		}
 		return {
 			'id': self.id,
 			'first_name': self.first_name,
@@ -112,7 +118,7 @@ class Child(db.Model):
 			'age_years': self.get_age_in_years(),
 			'gender': self.gender,
 			'image': self.image,
-			'category': self.category,
+			'category': category_map.get(self.category, 'Unknown'),
 			'guardian_id': self.guardian_id,
 			'guardian_email': self.guardian_email,
 			'is_multiple_birth': self.is_multiple_birth,
@@ -251,85 +257,85 @@ class Assessment(db.Model):
 			'status': self.status,
 			'created_at': self.created_at.isoformat(),
 			'completed_at': self.completed_at.isoformat() if self.completed_at else None,
-			'child_name': self.child.get_full_name() if self.child else None,
+			'child_name': self.child.get_full_name() if self.child else None, 
 			'assessor_name': self.assessor.get_full_name() if self.assessor else None,
 		
 		}
 
-class ChildAnalyticsResult(db.Model):
-	"""Stores ML-derived analytics results for children"""
-	__tablename__ = 'child_analytics_results'
+# class ChildAnalyticsResult(db.Model):
+# 	"""Stores ML-derived analytics results for children"""
+# 	__tablename__ = 'child_analytics_results'
 	
-	id = db.Column(db.Integer, primary_key=True)
-	child_id = db.Column(db.Integer, db.ForeignKey('children.id'), nullable=False)
+# 	id = db.Column(db.Integer, primary_key=True)
+# 	child_id = db.Column(db.Integer, db.ForeignKey('children.id'), nullable=False)
 	
-	# Performance classification
-	performance_group = db.Column(db.String(50), nullable=True)  # 'good', 'medium', 'bad'
+# 	# Performance classification
+# 	performance_group = db.Column(db.String(50), nullable=True)  # 'good', 'medium', 'bad'
 	
-	# Early intervention alert
-	is_at_risk = db.Column(db.Boolean, default=False)
-	risk_score = db.Column(db.Integer, nullable=True)  # 0-100
+# 	# Early intervention alert
+# 	is_at_risk = db.Column(db.Boolean, default=False)
+# 	risk_score = db.Column(db.Integer, nullable=True)  # 0-100
 	
-	# Skill gap analysis
-	weakest_skill = db.Column(db.String(50), nullable=True)
-	weakest_score = db.Column(db.Float, nullable=True)
-	skill_ranking = db.Column(db.JSON, nullable=True)  # Ordered list of skills from weakest to strongest
-	cluster = db.Column(db.Integer, nullable=True)
+# 	# Skill gap analysis
+# 	weakest_skill = db.Column(db.String(50), nullable=True)
+# 	weakest_score = db.Column(db.Float, nullable=True)
+# 	skill_ranking = db.Column(db.JSON, nullable=True)  # Ordered list of skills from weakest to strongest
+# 	cluster = db.Column(db.Integer, nullable=True)
 	
-	# Metadata
-	created_at = db.Column(db.DateTime, default=datetime.utcnow)
-	updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+# 	# Metadata
+# 	created_at = db.Column(db.DateTime, default=datetime.utcnow)
+# 	updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 	
-	def to_dict(self):
-		return {
-			'id': self.id,
-			'child_id': self.child_id,
-			'performance_group': self.performance_group,
-			'is_at_risk': self.is_at_risk,
-			'risk_score': self.risk_score,
-			'weakest_skill': self.weakest_skill,
-			'weakest_score': self.weakest_score,
-			'skill_ranking': self.skill_ranking,
-			'cluster': self.cluster,
-			'created_at': self.created_at.isoformat(),
-			'updated_at': self.updated_at.isoformat()
-		}
+# 	def to_dict(self):
+# 		return {
+# 			'id': self.id,
+# 			'child_id': self.child_id,
+# 			'performance_group': self.performance_group,
+# 			'is_at_risk': self.is_at_risk,
+# 			'risk_score': self.risk_score,
+# 			'weakest_skill': self.weakest_skill,
+# 			'weakest_score': self.weakest_score,
+# 			'skill_ranking': self.skill_ranking,
+# 			'cluster': self.cluster,
+# 			'created_at': self.created_at.isoformat(),
+# 			'updated_at': self.updated_at.isoformat()
+# 		}
 
-class Enquiry(db.Model):
-	"""General enquiries and support requests"""
-	__tablename__ = 'enquiries'
+# class Enquiry(db.Model):
+# 	"""General enquiries and support requests"""
+# 	__tablename__ = 'enquiries'
 	
-	id = db.Column(db.Integer, primary_key=True)
-	sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-	message = db.Column(db.Text, nullable=False)
-	enquiry_date = db.Column(db.DateTime, default=datetime.utcnow)
-	response = db.Column(db.Text, nullable=True)
-	responded_date = db.Column(db.DateTime, nullable=True)
-	responded_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
-	status = db.Column(db.Enum('pending', 'responded', 'closed'), default='pending')
-	priority = db.Column(db.Enum('low', 'medium', 'high'), default='medium')
-	category = db.Column(db.String(100), nullable=True)
+# 	id = db.Column(db.Integer, primary_key=True)
+# 	sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+# 	message = db.Column(db.Text, nullable=False)
+# 	enquiry_date = db.Column(db.DateTime, default=datetime.utcnow)
+# 	response = db.Column(db.Text, nullable=True)
+# 	responded_date = db.Column(db.DateTime, nullable=True)
+# 	responded_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+# 	status = db.Column(db.Enum('pending', 'responded', 'closed'), default='pending')
+# 	priority = db.Column(db.Enum('low', 'medium', 'high'), default='medium')
+# 	category = db.Column(db.String(100), nullable=True)
 	
-	# Relationships
-	responder = db.relationship('User', foreign_keys=[responded_by], backref='responded_enquiries')
+# 	# Relationships
+# 	responder = db.relationship('User', foreign_keys=[responded_by], backref='responded_enquiries')
 	
-	def to_dict(self):
-		return {
-			'id': self.id,
-			'sender_id': self.sender_id,
-			'sender_name': self.sender.get_full_name() if self.sender else None,
-			'sender_email': self.sender.email if self.sender else None,
-			'sender_type': self.sender.user_type if self.sender else None,
-			'message': self.message,
-			'enquiry_date': self.enquiry_date.isoformat(),
-			'response': self.response,
-			'responded_date': self.responded_date.isoformat() if self.responded_date else None,
-			'responded_by': self.responded_by,
-			'responder_name': self.responder.get_full_name() if self.responder else None,
-			'status': self.status,
-			'priority': self.priority,
-			'category': self.category
-		}
+# 	def to_dict(self):
+# 		return {
+# 			'id': self.id,
+# 			'sender_id': self.sender_id,
+# 			'sender_name': self.sender.get_full_name() if self.sender else None,
+# 			'sender_email': self.sender.email if self.sender else None,
+# 			'sender_type': self.sender.user_type if self.sender else None,
+# 			'message': self.message,
+# 			'enquiry_date': self.enquiry_date.isoformat(),
+# 			'response': self.response,
+# 			'responded_date': self.responded_date.isoformat() if self.responded_date else None,
+# 			'responded_by': self.responded_by,
+# 			'responder_name': self.responder.get_full_name() if self.responder else None,
+# 			'status': self.status,
+# 			'priority': self.priority,
+# 			'category': self.category
+# 		}
 
 # Chat Models
 class Conversation(db.Model):
